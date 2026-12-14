@@ -2,12 +2,13 @@
 
 Application web monofichier (HTML/JS, hors ligne, installable) pour calculer le **poids** et la **surface de peinture** de la charpente métallique et des supports de tuyauterie, regroupés **par repère**.
 
-Version 1.4 · Kamel Nasralli
+Version 1.5 · Kamel Nasralli
 
 ## Fonctions
 
 - Profilés laminés : IPE, HEA, HEB, HEM, IPN, UPN, cornières égales et inégales, tubes carrés/rectangulaires/ronds, plats, ronds, tôles, caillebotis, profil libre.
 - Supports de tuyauterie : étriers, colliers, patins (modèles indicatifs).
+- Liste : impression PDF et export Excel (.xlsx).
 - Scanner : PDF ou photo d une liste de matériel (OCR) ou texte collé, vérification avant import.
 - Croquis coté de la pièce en cours (section ou vue), en direct.
 - Onglets Créer / Liste / Rapport / Peinture / Information ; rapport par repère.

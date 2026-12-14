@@ -117,7 +117,7 @@ details>summary{cursor:pointer;font-weight:600;padding:6px 0}
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.4';
+var APP_VERSION='1.5';
 /* ---------- i18n ---------- */
 var LANG='fr';
 function T(fr,en){return LANG==='en'&&en?en:fr;}
@@ -365,7 +365,7 @@ function renderLi(){var h='<div class="panel"><h2>'+T('Liste des pièces','Item 
   var tk=0,tm=0;S.items.forEach(function(it,i){var r=tot(it);tk+=r.kg;tm+=r.m2;
     h+='<tr><td>'+esc(it.rep||'–')+'</td><td>'+esc(szLabel(it))+(r.c.note&&r.c.note.indexOf('invalide')>=0?' ⚠':'')+'</td><td class="n">'+(r.c.len?f(r.c.len,0):'')+'</td><td class="n"><input class="qin" data-i="'+i+'" value="'+esc(it.qty)+'" inputmode="numeric" style="width:60px;padding:3px 5px;text-align:right" aria-label="'+T('Quantité','Quantity')+'"></td><td class="n">'+f(r.kg,2)+'</td><td class="n">'+f(r.m2,2)+'</td><td><button class="btn sm" data-dup="'+i+'" aria-label="'+T('Dupliquer','Duplicate')+'">⧉</button> <button class="btn sm" data-del="'+i+'" aria-label="'+T('Supprimer','Delete')+'">✕</button></td></tr>';});
   h+='<tr class="tot"><td colspan="4">'+T('Total','Total')+'</td><td class="n">'+f(tk,2)+'</td><td class="n">'+f(tm,2)+'</td><td></td></tr></tbody></table></div>';
-  h+='<div class="row" style="margin-top:12px"><button class="btn" id="bCsv">'+T('Copier en CSV','Copy as CSV')+'</button><button class="btn" id="bSave">'+T('Exporter (JSON)','Export (JSON)')+'</button><button class="btn" id="bLoad">'+T('Importer (JSON/CSV)','Import (JSON/CSV)')+'</button><button class="btn" id="bClr">'+T('Tout effacer','Clear all')+'</button></div><div id="imp" hidden style="margin-top:10px"><textarea id="impTxt" rows="5" placeholder="'+T('Collez ici le JSON ou le CSV exporté','Paste exported JSON or CSV here')+'"></textarea><div class="row" style="margin-top:6px"><button class="btn pri" id="bImp">'+T('Importer','Import')+'</button></div></div></div>';
+  h+='<div class="row" style="margin-top:12px"><button class="btn pri" id="bPdf">'+T('Imprimer en PDF','Print as PDF')+'</button><button class="btn pri" id="bXls">'+T('Exporter Excel (.xlsx)','Export Excel (.xlsx)')+'</button><button class="btn" id="bCsv">'+T('Copier en CSV','Copy as CSV')+'</button><button class="btn" id="bSave">'+T('Exporter (JSON)','Export (JSON)')+'</button><button class="btn" id="bLoad">'+T('Importer (JSON/CSV)','Import (JSON/CSV)')+'</button><button class="btn" id="bClr">'+T('Tout effacer','Clear all')+'</button></div><div id="imp" hidden style="margin-top:10px"><textarea id="impTxt" rows="5" placeholder="'+T('Collez ici le JSON ou le CSV exporté','Paste exported JSON or CSV here')+'"></textarea><div class="row" style="margin-top:6px"><button class="btn pri" id="bImp">'+T('Importer','Import')+'</button></div></div></div>';
   document.getElementById('view').innerHTML=h;}
 function csvText(){var rows=[['repere','designation','famille','taille','longueur_mm','t_mm','b_mm','quantite','kg_total','m2_total','h_mm','p_mm','d_mm','q_mm','cadre']];
   S.items.forEach(function(it){var r=tot(it);rows.push([it.rep||'',szLabel(it),it.fam,it.sz,it.L,it.t,it.b,it.qty,r.kg.toFixed(2),r.m2.toFixed(3),it.h||'',it.p||'',it.d||'',it.q||'',it.band||'']);});
@@ -583,6 +583,108 @@ document.addEventListener('input',function(e){var t=e.target;if(S.tab!=='sc')ret
   if(t.id==='scRep'){SCN.rep=t.value;return;}if(t.id==='scTxt'){SCN.paste=t.value;return;}
   if(t.classList.contains('scl')||t.classList.contains('scq')){var r=SCN.rows[+t.dataset.i];if(t.classList.contains('scl'))r.it.L=t.value;else r.it.qty=t.value;var c=document.getElementById('scr'+t.dataset.i);if(c)c.textContent=scRowCells(+t.dataset.i);scTotals();}
 });
+/* ---------- Export : PDF imprimable et Excel (.xlsx) de la liste, sans bibliothèque ---------- */
+var PDF_HW=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+var PDF_BW=[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,556,611,778,556,556,500,389,280,389,584];
+function pdfLat(s){return String(s==null?'':s).replace(/[\u202f\u00a0]/g,' ').replace(/[–]/g,'\x96').replace(/[—]/g,'\x97').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/≥/g,'>=').replace(/≤/g,'<=').replace(/⚠/g,'!').replace(/[^\x00-\xff]/g,'?');}
+function pdfW(s,sz,b){var t=pdfLat(s),w=0,i,c,TB=b?PDF_BW:PDF_HW;for(i=0;i<t.length;i++){c=t.charCodeAt(i);w+=(c>=32&&c<=126)?TB[c-32]:(c===216?778:556);}return w*sz/1000;}
+function pdfFit(s,w,sz,b){s=String(s==null?'':s);if(pdfW(s,sz,b)<=w)return s;while(s.length>1&&pdfW(s+'...',sz,b)>w)s=s.slice(0,-1);return s+'...';}
+function PdfDoc(){this.pages=[];this.c=null;this.add=function(){this.c=[];this.pages.push(this.c);};this.add();}
+PdfDoc.prototype.o=function(s){this.c.push(s);};
+PdfDoc.prototype.ln=function(x1,y1,x2,y2,w,g){this.o('q '+(g==null?0:g)+' G '+(w||0.6)+' w '+x1.toFixed(2)+' '+(842-y1).toFixed(2)+' m '+x2.toFixed(2)+' '+(842-y2).toFixed(2)+' l S Q');};
+PdfDoc.prototype.rc=function(x,y,w,h,rgb){this.o('q '+rgb.join(' ')+' rg '+x.toFixed(2)+' '+(842-y-h).toFixed(2)+' '+w.toFixed(2)+' '+h.toFixed(2)+' re f Q');};
+PdfDoc.prototype.tx=function(s,x,y,sz,b,al,rgb){var t=pdfLat(s),w=pdfW(s,sz,b);if(al==='c')x-=w/2;else if(al==='r')x-=w;this.o('q '+(rgb?rgb.join(' ')+' rg ':'0 g ')+'BT /'+(b?'F2':'F1')+' '+sz+' Tf '+x.toFixed(2)+' '+(842-y).toFixed(2)+' Td ('+t.replace(/[\\()]/g,'\\$&')+') Tj ET Q');};
+PdfDoc.prototype.build=function(){var n=this.pages.length,objs=[],i;
+  objs[1]='<< /Type /Catalog /Pages 2 0 R >>';var kids=[];for(i=0;i<n;i++)kids.push((6+i*2)+' 0 R');
+  objs[2]='<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+n+' >>';
+  objs[3]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+  objs[4]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+  objs[5]='<< /Producer (Metre Charpente) /Creator (Metre Charpente) >>';
+  for(i=0;i<n;i++){var st=this.pages[i].join('\n').replace(/@@N@@/g,String(n));
+    objs[6+i*2]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '+(7+i*2)+' 0 R >>';
+    objs[7+i*2]='<< /Length '+st.length+' >>\nstream\n'+st+'\nendstream';}
+  var out='%PDF-1.4\n%\xe2\xe3\xcf\xd3\n',offs=[];
+  for(i=1;i<objs.length;i++){offs[i]=out.length;out+=i+' 0 obj\n'+objs[i]+'\nendobj\n';}
+  var xr=out.length;out+='xref\n0 '+objs.length+'\n0000000000 65535 f \n';
+  for(i=1;i<objs.length;i++)out+=('0000000000'+offs[i]).slice(-10)+' 00000 n \n';
+  out+='trailer\n<< /Size '+objs.length+' /Root 1 0 R /Info 5 0 R >>\nstartxref\n'+xr+'\n%%EOF';
+  var u=new Uint8Array(out.length);for(i=0;i<out.length;i++)u[i]=out.charCodeAt(i)&255;return new Blob([u],{type:'application/pdf'});};
+function stamp(){var d=new Date(),p=function(v){return ('0'+v).slice(-2);};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
+function saveBlob(name,blob,mime){
+  var viewer=!!(window.claude&&window.claude.use);
+  function anchor(){var a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},4000);toast(T('Fichier prêt : ','File ready: ')+name);}
+  if(!viewer){try{anchor();}catch(e){toast(T('Export indisponible','Export unavailable'));}return;}
+  Promise.resolve(window.claude.use('downloads')).then(function(dl){if(!dl)throw {code:'unavailable'};return dl.save({filename:name,data:blob});}).then(function(){toast(T('Fichier prêt : ','File ready: ')+name);})
+  .catch(function(e){if(e&&e.code==='declined')return;toast(T('Téléchargement indisponible dans cette vue : ouvrez la copie installée / GitHub Pages','Download unavailable in this view: open the installed / GitHub Pages copy'));});
+}
+function listRows(){return S.items.map(function(it){var r=tot(it),c=r.c;return {rep:it.rep||'',des:szLabel(it),fam:famOf(it.fam)[LANG==='en'?'en':'fr'],L:Math.round(c.len||0),q:c.q,kg1:c.unitKg,m21:c.unitM2,kg:r.kg,m2:r.m2};});}
+function listPdf(){
+  if(!S.items.length){toast(T('Liste vide','Empty list'));return;}
+  var rows=listRows(),T0=totals(),d=new PdfDoc(),ACC=[0.76,0.34,0.05],GR=[0.93,0.95,0.96],X=36,W=523,pg=1;
+  var cols=[['rep',T('Repère','Mark'),X,'l'],['des',T('Désignation','Designation'),X+70,'l'],['L',T('Long. mm','Len. mm'),X+330,'r'],['q',T('Qté','Qty'),X+372,'r'],['kg',T('Poids kg','Weight kg'),X+440,'r'],['m2',T('Surf. m²','Area m²'),X+W,'r']];
+  function head(first){var y;
+    if(first){d.rc(0,0,595,58,ACC);d.tx(T('Liste des pièces','Item list'),X,28,17,true,'l',[1,1,1]);d.tx('Métré Charpente · v'+APP_VERSION,X,45,9,false,'l',[1,1,1]);d.tx(stamp(),X+W,28,9,false,'r',[1,1,1]);d.tx(T('Masse volumique ','Density ')+f(S.rho,2)+' kg/dm³ · '+T('majoration ','allowance ')+f(num(S.wf),1)+' %',X+W,45,9,false,'r',[1,1,1]);y=78;}
+    else{d.rc(0,0,595,26,ACC);d.tx(T('Liste des pièces','Item list')+' · Métré Charpente',X,17,9,true,'l',[1,1,1]);y=44;}
+    d.rc(X,y-11,W,16,GR);cols.forEach(function(c){d.tx(c[1],c[2],y,8.5,true,c[3]);});d.ln(X,y+5,X+W,y+5,0.8);return y+18;}
+  function foot(){d.tx(T('Valeurs indicatives, à vérifier avec le catalogue du fournisseur','Indicative values, verify with supplier catalogue'),X,826,7.5,false,'l',[0.4,0.45,0.5]);d.tx(T('Page ','Page ')+pg+' / @@N@@',X+W,826,7.5,false,'r',[0.4,0.45,0.5]);}
+  var y=head(true),i,r,odd=false;
+  for(i=0;i<rows.length;i++){r=rows[i];
+    if(y>790){foot();d.add();pg++;y=head(false);}
+    if(odd)d.rc(X,y-9,W,13,[0.97,0.98,0.985]);odd=!odd;
+    d.tx(pdfFit(r.rep||'-',64,8.5,false),X,y,8.5,false,'l');d.tx(pdfFit(r.des,252,8.5,false),X+70,y,8.5,false,'l');
+    d.tx(r.L?f(r.L,0):'',X+330,y,8.5,false,'r');d.tx(String(r.q),X+372,y,8.5,false,'r');d.tx(f(r.kg,2),X+440,y,8.5,false,'r');d.tx(f(r.m2,2),X+W,y,8.5,false,'r');y+=13;}
+  if(y>740){foot();d.add();pg++;y=head(false);}
+  d.ln(X,y-6,X+W,y-6,0.8);y+=8;
+  d.tx(T('Total pièces','Items total'),X,y,9,true,'l');d.tx(f(T0.kg,2),X+440,y,9,true,'r');d.tx(f(T0.m2,2),X+W,y,9,true,'r');y+=14;
+  d.tx(T('Majoration ','Allowance ')+f(num(S.wf),1)+' %',X,y,9,false,'l');d.tx(f(T0.add,2),X+440,y,9,false,'r');y+=14;
+  d.rc(X,y-11,W,17,[0.98,0.91,0.85]);d.tx(T('Total avec majoration','Total with allowance'),X,y,10,true,'l');d.tx(f(T0.all,2)+' kg',X+440,y,10,true,'r');d.tx(f(T0.m2,2)+' m²',X+W,y,10,true,'r');
+  foot();
+  saveBlob('charpente_liste_'+stamp()+'.pdf',d.build(),'application/pdf');
+}
+/* ---- xlsx minimal (zip sans compression) ---- */
+var CRCT=null;function crc32(u){if(!CRCT){CRCT=[];for(var n=0,c,k;n<256;n++){c=n;for(k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CRCT[n]=c>>>0;}}var c2=0xFFFFFFFF;for(var i=0;i<u.length;i++)c2=CRCT[(c2^u[i])&255]^(c2>>>8);return (c2^0xFFFFFFFF)>>>0;}
+function zipStore(files){var enc=new TextEncoder(),parts=[],cd=[],off=0;
+  function u16(v){return [v&255,(v>>8)&255];}function u32(v){return [v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255];}
+  files.forEach(function(fl){var nm=enc.encode(fl[0]),data=enc.encode(fl[1]),crc=crc32(data);
+    var lh=[].concat([0x50,0x4b,3,4],u16(20),u16(0x0800),u16(0),u16(0),u16(33),u32(crc),u32(data.length),u32(data.length),u16(nm.length),u16(0));
+    parts.push(new Uint8Array(lh),nm,data);
+    cd.push([].concat([0x50,0x4b,1,2],u16(20),u16(20),u16(0x0800),u16(0),u16(0),u16(33),u32(crc),u32(data.length),u32(data.length),u16(nm.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(off)),nm);
+    off+=lh.length+nm.length+data.length;});
+  var cdl=0;cd.forEach(function(a){var u=new Uint8Array(a);parts.push(u);cdl+=u.length;});
+  parts.push(new Uint8Array([].concat([0x50,0x4b,5,6],u16(0),u16(0),u16(files.length),u16(files.length),u32(cdl),u32(off),u16(0))));
+  return new Blob(parts,{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});}
+function xe(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function xcol(i){var s='';i++;while(i>0){var m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26);}return s;}
+/* cellule : {v:valeur, s:style, f:formule} ; styles 0 normal · 1 entête · 2 nombre 0,00 · 3 total gras 0,00 · 4 gras · 5 entier · 6 titre */
+function xsheet(rows,widths){var h='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="'+(rows.headRow||1)+'" topLeftCell="A'+((rows.headRow||1)+1)+'" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>';
+  widths.forEach(function(w,i){h+='<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>';});h+='</cols><sheetData>';
+  rows.forEach(function(r,ri){h+='<row r="'+(ri+1)+'">';r.forEach(function(c,ci){if(c==null||c==='')return;if(typeof c!=='object')c={v:c};var ref=xcol(ci)+(ri+1),st=c.s?' s="'+c.s+'"':'';
+    if(c.f)h+='<c r="'+ref+'"'+st+'><f>'+xe(c.f)+'</f><v>'+(+c.v||0)+'</v></c>';
+    else if(typeof c.v==='number')h+='<c r="'+ref+'"'+st+'><v>'+(isFinite(c.v)?c.v:0)+'</v></c>';
+    else h+='<c r="'+ref+'"'+st+' t="inlineStr"><is><t xml:space="preserve">'+xe(c.v)+'</t></is></c>';});h+='</row>';});
+  return h+'</sheetData><pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToHeight="0"/></worksheet>';}
+function listXlsx(){
+  if(!S.items.length){toast(T('Liste vide','Empty list'));return;}
+  var rows=listRows(),T0=totals(),H=function(t){return {v:t,s:1};};
+  var s1=[[H(T('Repère','Mark')),H(T('Désignation','Designation')),H(T('Famille','Family')),H(T('Longueur (mm)','Length (mm)')),H(T('Qté','Qty')),H(T('kg / pièce','kg / piece')),H(T('m² / pièce','m² / piece')),H(T('Poids total (kg)','Total weight (kg)')),H(T('Surface totale (m²)','Total area (m²)'))]];s1.headRow=1;
+  rows.forEach(function(r,i){var n=i+2;s1.push([r.rep,r.des,r.fam,{v:r.L,s:5},{v:r.q,s:5},{v:r.kg1,s:2},{v:r.m21,s:2},{v:r.kg,s:2,f:'E'+n+'*F'+n},{v:r.m2,s:2,f:'E'+n+'*G'+n}]);});
+  var last=rows.length+1,tr=last+1;
+  s1.push([{v:T('Total pièces','Items total'),s:4},'','','','','','',{v:T0.kg,s:3,f:'SUM(H2:H'+last+')'},{v:T0.m2,s:3,f:'SUM(I2:I'+last+')'}]);
+  s1.push([{v:T('Majoration (%)','Allowance (%)'),s:0},'','','','','','',{v:num(S.wf),s:2},'']);
+  s1.push([{v:T('Total avec majoration','Total with allowance'),s:4},'','','','','','',{v:T0.all,s:3,f:'H'+tr+'*(1+H'+(tr+1)+'/100)'},{v:T0.m2,s:3,f:'I'+tr}]);
+  var G=groups(),s2=[[H(T('Repère / pièce','Mark / item')),H(T('Qté','Qty')),H(T('Poids (kg)','Weight (kg)')),H(T('Surface (m²)','Area (m²)'))]];s2.headRow=1;
+  G.order.forEach(function(k){var sk=0,sm=0,body=[];G.g[k].forEach(function(it){var r=tot(it);sk+=r.kg;sm+=r.m2;body.push(['   '+szLabel(it)+(it.L&&famOf(it.fam).g==='prof'?' · '+Math.round(num(it.L))+' mm':''),{v:r.c.q,s:5},{v:r.kg,s:2},{v:r.m2,s:2}]);});
+    s2.push([{v:k,s:4},'',{v:sk,s:3},{v:sm,s:3}]);body.forEach(function(b){s2.push(b);});});
+  s2.push([{v:T('Total pièces','Items total'),s:4},'',{v:T0.kg,s:3},{v:T0.m2,s:3}]);s2.push([T('Majoration (%)','Allowance (%)'),'',{v:num(S.wf),s:2},'']);s2.push([{v:T('Total avec majoration','Total with allowance'),s:4},'',{v:T0.all,s:3},{v:T0.m2,s:3}]);
+  var styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.00"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFBE9DA"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="thin"><color auto="1"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="1" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs></styleSheet>';
+  var n1=T('Liste','List'),n2=T('Par repère','By mark');
+  var files=[['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+   ['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+   ['xl/workbook.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="'+xe(n1)+'" sheetId="1" r:id="rId1"/><sheet name="'+xe(n2)+'" sheetId="2" r:id="rId2"/></sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>'],
+   ['xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+   ['xl/styles.xml',styles],['xl/worksheets/sheet1.xml',xsheet(s1,[14,34,18,14,8,12,12,17,19])],['xl/worksheets/sheet2.xml',xsheet(s2,[48,8,16,16])]];
+  saveBlob('charpente_liste_'+stamp()+'.xlsx',zipStore(files));
+}
 /* ---------- événements ---------- */
 document.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;
   if(t.dataset.tab){S.tab=t.dataset.tab;renderAll();window.scrollTo(0,0);return;}
@@ -591,6 +693,7 @@ document.addEventListener('click',function(e){var t=e.target.closest('button');i
   if(t.id==='bAdd'){addItem();return;}if(t.id==='bTpl'){addTemplate();return;}
   if(t.dataset.del){S.items.splice(+t.dataset.del,1);save();renderLi();return;}
   if(t.dataset.dup){var s=S.items[+t.dataset.dup];S.items.splice(+t.dataset.dup+1,0,Object.assign({},s,{id:nextId()}));save();renderLi();return;}
+  if(t.id==='bPdf'){listPdf();return;}if(t.id==='bXls'){listXlsx();return;}
   if(t.id==='bCsv'){copyText(csvText(),T('CSV copié','CSV copied'));return;}
   if(t.id==='bSave'){exportJson();return;}
   if(t.id==='bLoad'){var b=document.getElementById('imp');b.hidden=!b.hidden;return;}

@@ -1,5 +1,8 @@
 # Journal des modifications
 
+## 1.5
+- Onglet Liste : « Imprimer en PDF » (A4, pagination, totaux et majoration) et « Exporter Excel (.xlsx) » (feuilles Liste et Par repère, totaux en formules). Aucune bibliothèque externe, hors ligne.
+
 ## 1.4
 - Onglet Scanner (même méthode que Spool) : PDF avec texte lu directement, PDF/photo lus par OCR (pdf.js + Tesseract chargés à la demande), ou texte collé. Les lignes reconnues (IPE/HEA/HEB/HEM/IPN/UPN, cornières, tubes SHS/RHS/CHS, plats, tôles, ronds) sont proposées à la vérification avant ajout à la liste.
 
