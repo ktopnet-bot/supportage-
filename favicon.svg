@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#c2570c"/>
+  <rect x="40" y="40" width="432" height="432" rx="68" fill="none" stroke="#ffffff" stroke-opacity=".22" stroke-width="6"/>
+  <!-- section en I (poutrelle) -->
+  <path fill="#ffffff" d="M110 118h292v50h-120v176h120v50H110v-50h120V168H110z"/>
+  <!-- repère de peinture : trait de cote -->
+  <path d="M110 92h292M110 80v24M402 80v24" stroke="#ffffff" stroke-opacity=".7" stroke-width="10" stroke-linecap="round" fill="none"/>
+</svg>

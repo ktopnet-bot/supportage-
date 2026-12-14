@@ -1,193 +1,392 @@
-<!doctype html>
-<html lang="fr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#10243a">
-<title>Isometric Scanner | Prototype 0.3.1</title>
+<title>Métré Charpente</title>
+<meta name="claude:search" content="Outil de métré pour charpente métallique et supports de tuyauterie : poids et surface de peinture de profilés (IPE, HEA, HEB, UPN, cornières, tubes, plats, tôles), regroupés par repère, avec système de peinture, galvanisation et export. Proche d'un tableur de quantitatifs acier.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Métré de charpente métallique et supports de tuyauterie : poids et surface de peinture par repère.">
+<meta name="author" content="Kamel Nasralli">
+<meta name="theme-color" content="#c2570c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Métré Charpente">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-:root{--navy:#10243a;--blue:#1769aa;--cyan:#dceefa;--bg:#f3f6fa;--line:#dce3eb;--muted:#66788a;--green:#16845b;--orange:#a85b13}
-*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:#172536}
-header{background:var(--navy);color:white;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.brand{font-weight:750;font-size:18px;letter-spacing:.2px}.brand small{display:block;font-size:11px;font-weight:500;opacity:.75;margin-top:3px}
-main{max-width:1450px;margin:auto;padding:18px}.project{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-h1{font-size:22px;margin:0 0 5px}.sub{color:var(--muted);font-size:13px}
-.pill{display:inline-block;padding:5px 9px;border-radius:20px;background:#e6f4ed;color:#146b49;font-size:11px;font-weight:700}
-.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
-.card,.panel{background:white;border:1px solid var(--line);border-radius:13px;box-shadow:0 2px 8px #10243a08}
-.metric{padding:14px}.metric span{display:block;color:var(--muted);font-size:12px}.metric strong{display:block;font-size:23px;margin-top:6px}
-.tabs{display:flex;gap:7px;overflow:auto;margin:16px 0}.tab{border:1px solid var(--line);background:white;border-radius:9px;padding:10px 14px;font-weight:650;color:#405267;white-space:nowrap;cursor:pointer}.tab.active{background:var(--navy);color:white;border-color:var(--navy)}
-.layout{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:14px}
-.panel{padding:15px;min-width:0}.panel h2{font-size:15px;margin:0 0 12px}
-.upload{border:1.5px dashed #9db2c7;background:#f8fbfe;border-radius:10px;padding:13px;margin-bottom:13px}
-input[type=file]{max-width:100%;font-size:12px}button,.btn{border:0;border-radius:8px;background:var(--blue);color:white;padding:9px 12px;font-weight:650;cursor:pointer}.btn.secondary{background:#eaf0f6;color:#23394e}
-.spool-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-height:420px;overflow:auto}
-.spool{background:#f2f6fa;color:#263b50;border:1px solid var(--line);padding:9px 4px;border-radius:8px;font-size:12px}.spool.active{background:var(--cyan);border-color:#3984bd;color:#064b7d}
-.viewer{background:#e9edf2;border-radius:9px;min-height:460px;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:8px}
-#pdfStage{position:relative;display:inline-block;max-width:100%;line-height:0;background:white;box-shadow:0 1px 8px #10243a22}
-#pdfCanvas{display:block;max-width:100%;height:auto}
-#zoneCanvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
-#zoneCanvas.locked{cursor:default}.empty{text-align:center;color:var(--muted);padding:28px}
-.note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px}
-table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#f5f8fb;color:#45596d;font-size:11px;text-transform:uppercase;letter-spacing:.3px}
-input[type=number],input[type=text],select{width:100%;padding:8px;border:1px solid #cbd6e1;border-radius:7px;background:white;color:#172536}
-.status{font-size:11px;color:var(--orange);font-weight:700}.section{display:none}.section.active{display:block}
-.warning{border-left:3px solid #d58a2b;background:#fff8ed;padding:11px 13px;border-radius:7px;font-size:12px;line-height:1.5;margin:12px 0}
-.small{font-size:11px;color:var(--muted)}.right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-@media(max-width:850px){main{padding:12px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.layout{grid-template-columns:1fr}.spool-list{grid-template-columns:repeat(4,minmax(0,1fr))}.viewer{min-height:380px}iframe{height:520px}}
-@media(max-width:480px){h1{font-size:19px}.metric strong{font-size:20px}.spool-list{grid-template-columns:repeat(4,minmax(0,1fr))}.panel{padding:12px}th,td{padding:8px 5px;font-size:11px}}
-</style>
-</head>
-<body>
-<header><div class="brand">ISOMETRIC SCANNER <small>Lecture des plans • Spools • MTO • Peinture</small></div><div class="right"><span class="pill">Prototype 0.3.1</span><span style="font-size:12px;opacity:.8">Web responsive</span></div></header>
-<main>
-<div class="project">
- <div><h1>AR327 – Condensat BP</h1><div class="sub">Document AR327-23-06-IS-0005 • Révision 0 • Ligne 150-CS-31-153-2A3-HC</div></div>
- <div class="right"><span class="pill">22 repères spool préchargés</span><button class="secondary btn" id="reset">Réinitialiser les données</button></div>
-</div>
-<div class="metrics">
- <div class="card metric"><span>Spools identifiés sur le PDF</span><strong>22</strong></div>
- <div class="card metric"><span>Longueur de tubes relevée*</span><strong id="totalLength">93,3 m</strong></div>
- <div class="card metric"><span>Poids théorique des tubes*</span><strong id="totalWeight">2 615,7 kg</strong></div>
- <div class="card metric"><span>Surface acier avant isolation*</span><strong id="totalArea">48,97 m²</strong></div>
-</div>
-<div class="tabs">
- <button class="tab active" data-tab="drawing">Plan & spools</button>
- <button class="tab" data-tab="materials">Tubes & calcul</button>
- <button class="tab" data-tab="bom">Nomenclature accessoires</button>
- <button class="tab" data-tab="method">Méthode & limites</button>
-</div>
-<section class="section active" id="drawing">
- <div class="layout">
-  <div class="panel">
-   <h2>1. Importer le PDF isométrique</h2>
-   <div class="upload"><input id="pdfFile" type="file" accept="application/pdf"><div class="small" style="margin-top:7px">Le fichier reste dans votre navigateur. Aucun envoi serveur dans ce prototype.</div></div>
-   <h2>2. Repères spool</h2>
-   <div class="spool-list" id="spoolList"></div>
-   <div class="note">Choisir un spool affiche sa page du document. La zone exacte de chaque spool et l'association des articles doivent encore être validées visuellement.</div>
-  </div>
-  <div class="panel">
-   <div class="right" style="justify-content:space-between;margin-bottom:10px"><h2 id="viewerTitle">Visualiseur PDF – Page 3</h2><a id="openPdf" class="btn secondary" href="#" target="_blank" style="display:none;text-decoration:none">Ouvrir le PDF</a></div>
-   <div class="right" style="justify-content:space-between;margin:0 0 8px">
-    <div class="right">
-     <button class="btn secondary" id="prevPage" type="button">← Page</button>
-     <span class="small" id="pageCounter">Page — / —</span>
-     <button class="btn secondary" id="nextPage" type="button">Page →</button>
-    </div>
-    <div class="right">
-     <button id="drawZone" type="button">Définir la zone du spool</button>
-     <button class="btn secondary" id="clearZone" type="button">Effacer la zone</button>
-    </div>
-   </div>
-   <div class="viewer" id="viewer"><div class="empty">Importez le PDF source pour afficher le dessin ici.<br><br>Sur iPhone, si l'aperçu intégré ne s'affiche pas, utilisez « Ouvrir le PDF ».</div>\n   <div class="note" id="zoneStatus">Aucune zone enregistrée. Les zones sont des propositions manuelles à vérifier sur le plan.</div>
-   <div class="right" style="justify-content:flex-end;margin-top:8px"><button class="btn secondary" id="exportZones" type="button">Exporter les zones (JSON)</button></div></div>
-  </div>
- </div>
-</section>
-<section class="section" id="materials">
- <div class="panel">
-  <h2>Longueurs de tubes extraites des tableaux MATERIALS LIST</h2>
-  <div class="warning">Valeurs prélevées lors de la première lecture OCR du document. Confirmer chaque longueur sur le PDF avant validation. Les schedules utilisés pour l'exemple sont des hypothèses SCH 40, pas une donnée confirmée du cartouche.</div>
-  <div style="overflow:auto"><table id="tubeTable"><thead><tr><th>Page</th><th>DN</th><th>Longueur (m)</th><th>Ø ext. (mm)</th><th>Épaisseur (mm)</th><th>Poids calculé (kg)</th><th>Surface acier (m²)</th></tr></thead><tbody></tbody></table></div>
-  <div class="right" style="justify-content:flex-end;margin-top:12px"><button id="exportCsv">Exporter les tubes en CSV</button></div>
-  <div class="note">Formules : poids = π/4 × (De² − Di²) × L × ρ ; surface = π × De × L ; ρ acier carbone = 7 850 kg/m³. De et épaisseur sont modifiables.</div>
- </div>
-</section>
-<section class="section" id="bom">
- <div class="panel">
-  <h2>Bibliothèque de nomenclature – accessoires</h2>
-  <div class="warning">Le PDF contient des listes d'accessoires par feuille, mais leur association aux 22 spools n'est pas complètement explicitée. Les poids unitaires et surfaces d'accessoires ne sont donc pas préremplis. Saisir les données issues du catalogue technique approuvé.</div>
-  <div style="overflow:auto"><table><thead><tr><th>Famille lue dans le PDF</th><th>Éléments à gérer</th><th>Poids unitaire</th><th>Quantité</th><th>Spool</th></tr></thead><tbody id="accessoryRows"></tbody></table></div>
- </div>
-</section>
-<section class="section" id="method">
- <div class="panel">
-  <h2>Périmètre et règles de calcul</h2>
-  <table><tbody>
-   <tr><th>Surface de peinture</th><td>Surface extérieure de l'acier, avant isolation. Les 70 mm d'isolation HC ne sont pas inclus dans la surface calculée.</td></tr>
-   <tr><th>Poids</th><td>Tubes + accessoires uniquement. Supports de tuyauterie exclus.</td></tr>
-   <tr><th>Repères</th><td>SP01 à SP22 relevés sur les pages isométriques 3 à 7.</td></tr>
-   <tr><th>Document</th><td>AR327-23-06-IS-0005, Révision 0, 29/05/2024.</td></tr>
-   <tr><th>Limite du prototype</th><td>Le repérage des zones est maintenant manuel par rectangle superposé au PDF. La détection automatique des limites, l’OCR des dimensions et l’association automatique composants/spools ne sont pas encore implémentés.</td></tr>
-  </tbody></table>
-  <div class="warning"><b>Avant émission d'un MTO :</b> confirmer les dimensions et schedules dans la classe 2A3, vérifier les longueurs OCR, saisir les poids catalogue des accessoires et valider la ventilation par spool. Les totaux de ce prototype ne sont pas des quantités de fabrication certifiées.</div>
- </div>
-</section>
-<div class="small" style="text-align:center;padding:18px 0">Prototype de démonstration v0.3.1 • Interface française • Compatible écran mobile et ordinateur</div>
-</main>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script>
-const spools = Array.from({length:22},(_,i)=>({id:`SP${String(i+1).padStart(2,'0')}`,page:i<4?3:i<11?4:i===11?5:i<16?6:7}));
-const tubes = [
- {page:3,dn:150,L:24.8,De:168.3,t:7.11},
- {page:3,dn:20,L:.2,De:26.7,t:2.87},
- {page:4,dn:150,L:30.3,De:168.3,t:7.11},
- {page:4,dn:20,L:.2,De:26.7,t:2.87},
- {page:5,dn:150,L:.6,De:168.3,t:7.11},
- {page:6,dn:150,L:15.9,De:168.3,t:7.11},
- {page:7,dn:150,L:20.9,De:168.3,t:7.11},
- {page:7,dn:20,L:.4,De:26.7,t:2.87}
-];
-const rho=7850;
-let selected=spools[0], pdfUrl=null, pdfDoc=null, currentPage=3, drawing=false, dragStart=null, zones={};
-const zoneStoreKey='isometricScanner_AR327_v03_zones';
-try{zones=JSON.parse(localStorage.getItem(zoneStoreKey)||'{}')||{};}catch(e){zones={};}
-if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';}
-function calc(x){let De=x.De/1000,t=x.t/1000,Di=De-2*t,L=Number(x.L);return {w:Math.PI/4*(De*De-Di*Di)*L*rho,a:Math.PI*De*L};}
-function fmt(n,d=2){return Number(n).toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});}
-function renderSpools(){document.getElementById('spoolList').innerHTML=spools.map(x=>`<button class="spool ${x.id===selected.id?'active':''}" data-spool="${x.id}">${x.id}<br><span class="small">Page ${x.page}</span></button>`).join('');document.querySelectorAll('[data-spool]').forEach(b=>b.onclick=()=>{selected=spools.find(x=>x.id===b.dataset.spool);renderSpools();showPage();});}
-async function showPage(){
- currentPage=selected.page;document.getElementById('viewerTitle').textContent=`${selected.id} – Page PDF ${currentPage}`;
- const counter=document.getElementById('pageCounter'); if(counter) counter.textContent=pdfDoc?`Page ${currentPage} / ${pdfDoc.numPages}`:'Page — / —';if(!pdfDoc)return;
- const page=await pdfDoc.getPage(currentPage),vp=page.getViewport({scale:1.35}),viewer=document.getElementById('viewer');
- viewer.innerHTML='<div id="pdfStage"><canvas id="pdfCanvas"></canvas><canvas id="zoneCanvas"></canvas></div>';
- const canvas=document.getElementById('pdfCanvas'),ctx=canvas.getContext('2d');canvas.width=Math.floor(vp.width);canvas.height=Math.floor(vp.height);
- const overlay=document.getElementById('zoneCanvas');overlay.width=canvas.width;overlay.height=canvas.height;await page.render({canvasContext:ctx,viewport:vp}).promise;
- drawSavedZone();if(overlay) overlay.classList.toggle('locked',!drawing);overlay.onpointerdown=startZone;overlay.onpointermove=moveZone;overlay.onpointerup=endZone;overlay.onpointercancel=endZone;
- document.getElementById('prevPage').disabled=currentPage<=1;document.getElementById('nextPage').disabled=currentPage>=pdfDoc.numPages;
- const drawBtn=document.getElementById('drawZone'); if(drawBtn) drawBtn.textContent=drawing?'Annuler le tracé':'Définir la zone du spool';updateZoneStatus();let a=document.getElementById('openPdf');a.href=pdfUrl+`#page=${currentPage}`;a.style.display='inline-block';
+/* Concept : cartouche de plan d'ingénieur, colonne unique ; orange sécurité = acier de charpente, bleu acier = supports, vert = peinture */
+:root{
+  --bg:#edf0f2; --panel:#ffffff; --panel2:#f4f6f7; --ink:#14202a; --muted:#566673; --line:#d3dbe0;
+  --acc:#c2570c; --acc-bg:#fbe9da; --sup:#2f5f8c; --sup-bg:#dde9f4; --pnt:#1b7a43; --pnt-bg:#dcf2e5;
+  --on-acc:#ffffff; --warn:#a4380f; --warn-bg:#fbe6dc; --ok:#1b7a43;
+  --f-display:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
 }
-function saveZones(){try{localStorage.setItem(zoneStoreKey,JSON.stringify(zones));}catch(e){}}
-function drawSavedZone(temp=null){const c=document.getElementById('zoneCanvas');if(!c)return;const ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);const z=zones[selected.id];if(z&&z.page===currentPage){ctx.fillStyle='rgba(22,132,91,.16)';ctx.strokeStyle='#16845b';ctx.lineWidth=4;ctx.fillRect(z.x*c.width,z.y*c.height,z.w*c.width,z.h*c.height);ctx.strokeRect(z.x*c.width,z.y*c.height,z.w*c.width,z.h*c.height);}if(temp){ctx.fillStyle='rgba(23,105,170,.16)';ctx.strokeStyle='#1769aa';ctx.lineWidth=3;ctx.setLineDash([8,5]);ctx.fillRect(temp.x,temp.y,temp.w,temp.h);ctx.strokeRect(temp.x,temp.y,temp.w,temp.h);ctx.setLineDash([]);}}
-function pointerPos(e){const c=document.getElementById('zoneCanvas'),r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height};}
-function startZone(e){if(!drawing)return;e.currentTarget.setPointerCapture(e.pointerId);dragStart=pointerPos(e);}
-function moveZone(e){if(!drawing||!dragStart)return;const p=pointerPos(e);drawSavedZone({x:Math.min(p.x,dragStart.x),y:Math.min(p.y,dragStart.y),w:Math.abs(p.x-dragStart.x),h:Math.abs(p.y-dragStart.y)});}
-function endZone(e){if(!drawing||!dragStart)return;const p=pointerPos(e),c=document.getElementById('zoneCanvas'),x=Math.min(p.x,dragStart.x),y=Math.min(p.y,dragStart.y),w=Math.abs(p.x-dragStart.x),h=Math.abs(p.y-dragStart.y);dragStart=null;if(w<12||h<12){drawSavedZone();return;}zones[selected.id]={page:currentPage,x:x/c.width,y:y/c.height,w:w/c.width,h:h/c.height,validated:false};saveZones();drawing=false;drawSavedZone();document.getElementById('drawZone').textContent='Définir la zone du spool';updateZoneStatus();}
-function updateZoneStatus(){const z=zones[selected.id];const status=document.getElementById('zoneStatus'); if(status) status.textContent=z?`${selected.id} : zone enregistrée sur la page ${z.page} (rectangle manuel, à valider).`:`${selected.id} : aucune zone enregistrée.`;}
-function renderTubes(){let body=document.querySelector('#tubeTable tbody');body.innerHTML=tubes.map((x,i)=>{let c=calc(x);return `<tr><td>${x.page}</td><td>DN${x.dn}</td><td><input type="number" step=".1" min="0" value="${x.L}" data-i="${i}" data-k="L"></td><td><input type="number" step=".1" value="${x.De}" data-i="${i}" data-k="De"></td><td><input type="number" step=".01" value="${x.t}" data-i="${i}" data-k="t"></td><td>${fmt(c.w,2)}</td><td>${fmt(c.a,3)}</td></tr>`}).join('');body.querySelectorAll('input').forEach(inp=>inp.onchange=()=>{tubes[+inp.dataset.i][inp.dataset.k]=+inp.value;renderTubes();renderMetrics();});}
-function renderMetrics(){let length=tubes.reduce((a,x)=>a+x.L,0),w=tubes.reduce((a,x)=>a+calc(x).w,0),area=tubes.reduce((a,x)=>a+calc(x).a,0);document.getElementById('totalLength').textContent=fmt(length,1)+' m';document.getElementById('totalWeight').textContent=fmt(w,1)+' kg';document.getElementById('totalArea').textContent=fmt(area,2)+' m²';}
-const accessoryFamilies=[["Fittings","Coudes 90° LR BW, cap, té égal, sockolet"],["Flanges","Brides WN, brides pleines"],["Valves","Robinet à passage direct, clapet"],["Fasteners","Tiges filetées, écrous, joints spiralés"]];
-document.getElementById('accessoryRows').innerHTML=accessoryFamilies.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><input type="number" placeholder="kg / unité"></td><td><input type="number" placeholder="Qté"></td><td><select><option>À affecter</option>${spools.map(s=>`<option>${s.id}</option>`).join('')}</select></td></tr>`).join('');
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab,.section').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.tab).classList.add('active');});
-document.getElementById('pdfFile').onchange=async e=>{
- const f=e.target.files && e.target.files[0]; if(!f)return;
- if(f.type!=='application/pdf' && !f.name.toLowerCase().endsWith('.pdf')){alert('Veuillez choisir un fichier PDF.');return;}
- if(!window.pdfjsLib){alert('La bibliothèque PDF.js ne s’est pas chargée. Vérifiez la connexion Internet, puis rechargez la page.');return;}
- try{
-  const buffer=await new Promise((resolve,reject)=>{
-   const reader=new FileReader();
-   reader.onload=()=>resolve(reader.result);
-   reader.onerror=()=>reject(new Error('Safari n’a pas réussi à lire le fichier sélectionné.'));
-   reader.readAsArrayBuffer(f);
-  });
-  if(pdfUrl)URL.revokeObjectURL(pdfUrl);
-  pdfUrl=URL.createObjectURL(f);
-  const bytes=new Uint8Array(buffer);
-  pdfDoc=await pdfjsLib.getDocument({data:bytes, useSystemFonts:true, isEvalSupported:false}).promise;
-  await showPage();
- }catch(err){
-  console.error('PDF load error:',err);
-  const detail=(err && err.message)?err.message:String(err);
-  alert('Lecture PDF impossible : '+detail+'\\n\\nVérifiez que le fichier est bien un PDF valide et réessayez.');
- }
-};
-const drawControl=document.getElementById('drawZone'); if(drawControl) drawControl.onclick=()=>{if(!pdfDoc){alert('Importez d’abord le PDF.');return;}drawing=!drawing;const drawBtn=document.getElementById('drawZone'); if(drawBtn) drawBtn.textContent=drawing?'Annuler le tracé':'Définir la zone du spool';document.getElementById('zoneCanvas')?.classList.toggle('locked',!drawing);};
-const clearControl=document.getElementById('clearZone'); if(clearControl) clearControl.onclick=()=>{delete zones[selected.id];saveZones();drawSavedZone();updateZoneStatus();};
-const prevControl=document.getElementById('prevPage'); if(prevControl) prevControl.onclick=()=>{if(pdfDoc&&currentPage>1){selected={...selected,page:currentPage-1};showPage();}};
-const nextControl=document.getElementById('nextPage'); if(nextControl) nextControl.onclick=()=>{if(pdfDoc&&currentPage<pdfDoc.numPages){selected={...selected,page:currentPage+1};showPage();}};
-const exportControl=document.getElementById('exportZones'); if(exportControl) exportControl.onclick=()=>{const data={document:'AR327-23-06-IS-0005 Rev.0',zones,notice:'Rectangles manuels de repérage uniquement ; ils ne constituent pas des limites de spool validées.'};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='zones_spools_AR327.json';a.click();URL.revokeObjectURL(a.href);};
-document.getElementById('exportCsv').onclick=()=>{let rows=[['Page','DN','Longueur_m','Diametre_exterieur_mm','Epaisseur_mm','Poids_kg','Surface_m2'],...tubes.map(x=>{let c=calc(x);return [x.page,x.dn,x.L,x.De,x.t,c.w.toFixed(3),c.a.toFixed(3)]})];let csv='\ufeff'+rows.map(r=>r.join(';')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='tubes_AR327.csv';a.click();URL.revokeObjectURL(a.href);};
-document.getElementById('reset').onclick=()=>{location.reload();};
-renderSpools();renderTubes();renderMetrics();showPage();
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1519; --panel:#172027; --panel2:#121a20; --ink:#e6edf1; --muted:#8fa2ad; --line:#2a3a44;
+    --acc:#f09a55; --acc-bg:#3b2615; --sup:#7fb2e0; --sup-bg:#1c3045; --pnt:#6fd49a; --pnt-bg:#15361f;
+    --on-acc:#1a0d03; --warn:#ff9d78; --warn-bg:#3d2016; --ok:#6fd49a; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1519; --panel:#172027; --panel2:#121a20; --ink:#e6edf1; --muted:#8fa2ad; --line:#2a3a44;
+  --acc:#f09a55; --acc-bg:#3b2615; --sup:#7fb2e0; --sup-bg:#1c3045; --pnt:#6fd49a; --pnt-bg:#15361f;
+  --on-acc:#1a0d03; --warn:#ff9d78; --warn-bg:#3d2016; --ok:#6fd49a; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;
+  padding-block:0 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:820px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-display);font-weight:600;margin:0;letter-spacing:.005em;text-wrap:balance}
+.mono,.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.title-block{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;padding:18px 0 10px;border-bottom:2px solid var(--ink)}
+.title-block h1{font-size:30px;line-height:1.05;font-weight:700}
+.title-block .ref{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:right}
+.tools{display:flex;gap:6px;justify-content:flex-end;margin-top:6px}
+nav.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5}
+nav.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;font-family:var(--f-display);font-size:16px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--acc)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:14px}
+.panel h2{font-size:20px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);min-width:0}
+input,select,textarea{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:8px 9px;font-size:15px;color:var(--ink);width:100%;min-width:0;text-transform:none;letter-spacing:0}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:8px 12px;cursor:pointer;font-weight:500}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.btn.sm{padding:4px 8px;font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:6px 12px;cursor:pointer;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--acc-bg);border-color:var(--acc);color:var(--ink)}
+.result{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:12px}
+.big{font-family:var(--f-mono);font-size:34px;font-weight:500;line-height:1.1}
+.big small{font-size:15px;color:var(--muted)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:2px 12px;margin-top:8px}
+.kv span:nth-child(odd){color:var(--muted)}
+.kv span:nth-child(even){text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.note{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:8px 10px;margin-top:10px;font-size:14px}
+.hint{color:var(--muted);font-size:13px}
+.tbl{overflow-x:auto;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:600}
+td:first-child{white-space:normal;min-width:120px}
+td.n,th.n{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+tr.grp td{background:var(--acc-bg);font-weight:600}
+tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.kpi{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px}
+.kpi b{display:block;font-family:var(--f-mono);font-size:22px;font-weight:500}
+.kpi span{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.tag{display:inline-block;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:600;background:var(--acc-bg);color:var(--acc)}
+.tag.sup{background:var(--sup-bg);color:var(--sup)}
+.foot{margin-top:24px;color:var(--muted);font-size:12px;text-align:center}
+details>summary{cursor:pointer;font-weight:600;padding:6px 0}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:14px;z-index:20}
+@media (max-width:520px){.title-block h1{font-size:25px}.big{font-size:28px}}
+</style>
+
+<div class="wrap">
+  <header class="title-block">
+    <div><h1 id="ttl">Métré Charpente</h1><div class="hint" id="sub"></div></div>
+    <div><div class="ref" id="ref"></div>
+      <div class="tools"><button class="btn sm" id="bLang" aria-label="Langue">EN</button><button class="btn sm" id="bTheme" aria-label="Thème">◐</button></div></div>
+  </header>
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+  <main id="view"></main>
+  <p class="foot" id="foot"></p>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function(){
+'use strict';
+var APP_VERSION='1.2';
+/* ---------- i18n ---------- */
+var LANG='fr';
+function T(fr,en){return LANG==='en'&&en?en:fr;}
+/* ---------- données de profilés ----------
+   I / H : h, b, tw, tf, r (mm) -> aire = 2·b·tf + (h-2tf)·tw + (4-π)·r² ; périmètre = 4b + 2h − 2tw − 1,717·r
+   (valeurs nominales EN 10365 ; masses recalculées et recoupées avec le catalogue à ±1,5 %) */
+var IPE={80:[80,46,3.8,5.2,5],100:[100,55,4.1,5.7,7],120:[120,64,4.4,6.3,7],140:[140,73,4.7,6.9,7],160:[160,82,5,7.4,9],180:[180,91,5.3,8,9],200:[200,100,5.6,8.5,12],220:[220,110,5.9,9.2,12],240:[240,120,6.2,9.8,15],270:[270,135,6.6,10.2,15],300:[300,150,7.1,10.7,15],330:[330,160,7.5,11.5,18],360:[360,170,8,12.7,18],400:[400,180,8.6,13.5,21],450:[450,190,9.4,14.6,21],500:[500,200,10.2,16,21],550:[550,210,11.1,17.2,24],600:[600,220,12,19,24]};
+var HEA={100:[96,100,5,8,12],120:[114,120,5,8,12],140:[133,140,5.5,8.5,12],160:[152,160,6,9,15],180:[171,180,6,9.5,15],200:[190,200,6.5,10,18],220:[210,220,7,11,18],240:[230,240,7.5,12,21],260:[250,260,7.5,12.5,24],280:[270,280,8,13,24],300:[290,300,8.5,14,27],320:[310,300,9,15.5,27],340:[330,300,9.5,16.5,27],360:[350,300,10,17.5,27],400:[390,300,11,19,27],450:[440,300,11.5,21,27],500:[490,300,12,23,27],550:[540,300,12.5,24,27],600:[590,300,13,25,27]};
+var HEB={100:[100,100,6,10,12],120:[120,120,6.5,11,12],140:[140,140,7,12,12],160:[160,160,8,13,15],180:[180,180,8.5,14,15],200:[200,200,9,15,18],220:[220,220,9.5,16,18],240:[240,240,10,17,21],260:[260,260,10,17.5,24],280:[280,280,10.5,18,24],300:[300,300,11,19,27],320:[320,300,11.5,20.5,27],340:[340,300,12,21.5,27],360:[360,300,12.5,22.5,27],400:[400,300,13.5,24,27],450:[450,300,14,26,27],500:[500,300,14.5,28,27],550:[550,300,15,29,27],600:[600,300,15.5,30,27]};
+/* UPN : masse (kg/m) et surface (m²/m) de catalogue — à vérifier */
+var UPN={80:[8.64,.312],100:[10.6,.372],120:[13.4,.434],140:[16,.489],160:[18.8,.546],180:[22,.611],200:[25.3,.661],220:[29.4,.718],240:[33.2,.775],260:[37.9,.834],280:[41.8,.89],300:[46.2,.95],320:[59.5,1.11],350:[60.6,1.15],380:[63.1,1.2],400:[71.8,1.33]};
+/* cornières à ailes égales (EN 10056) : masse catalogue ; surface ≈ 4a − 2t + 0,1a */
+var ANG=[[20,3,.882],[25,3,1.12],[25,4,1.45],[30,3,1.36],[30,4,1.78],[35,4,2.09],[40,4,2.42],[40,5,2.97],[45,4,2.74],[45,5,3.38],[50,4,3.06],[50,5,3.77],[50,6,4.47],[60,5,4.57],[60,6,5.42],[60,8,7.09],[65,6,5.91],[70,6,6.38],[70,7,7.38],[75,6,6.85],[75,8,8.99],[80,6,7.34],[80,8,9.63],[80,10,11.9],[90,7,9.61],[90,9,12.2],[100,8,12.2],[100,10,15],[100,12,17.8],[120,10,18.2],[120,12,21.6],[130,12,23.6],[150,10,23],[150,12,27.3],[150,15,33.8],[160,15,36.2],[180,18,48.6],[200,16,48.5],[200,20,59.9]];
+var HEM={100:[120,106,12,20,12],120:[140,126,12.5,21,12],140:[160,146,13,22,12],160:[180,166,14,23,15],180:[200,186,14.5,24,15],200:[220,206,15,25,18],220:[240,226,15.5,26,18],240:[270,248,18,32,21],260:[290,268,18,32.5,24],280:[310,288,18.5,33,24],300:[340,310,21,39,27],320:[359,309,21,40,27],340:[377,309,21,40,27],360:[395,308,21,40,27],400:[432,307,21,40,27],450:[478,307,21,40,27],500:[524,306,21,40,27],550:[572,306,21,40,27],600:[620,305,21,40,27]};
+/* IPN (DIN 1025) : masse (kg/m) et surface (m²/m) de catalogue — à vérifier */
+var IPN={80:[5.94,.304],100:[8.34,.37],120:[11.1,.439],140:[14.3,.502],160:[17.9,.575],180:[21.9,.64],200:[26.2,.709],220:[31.1,.775],240:[36.2,.844],260:[41.9,.906],280:[47.9,.966],300:[54.2,1.03],320:[61.1,1.09],340:[68,1.15],360:[76.1,1.21],380:[84,1.27],400:[92.4,1.33],450:[115,1.48],500:[141,1.63],550:[167,1.78],600:[199,1.92]};
+/* cornières à ailes inégales a×b×t : aire = t(a+b−t) + 0,2146(r1²−2r2²), r1 = t, r2 = t/2 */
+var ANGU=[[30,20,3],[40,20,4],[40,25,4],[45,30,4],[50,30,5],[60,30,5],[60,40,5],[60,40,6],[65,50,5],[70,50,6],[75,50,6],[75,50,8],[80,40,6],[80,40,8],[80,60,7],[90,60,6],[90,60,8],[100,50,6],[100,50,8],[100,65,7],[100,65,9],[100,75,8],[100,75,10],[120,80,8],[120,80,10],[125,75,8],[125,75,10],[130,65,8],[150,75,9],[150,90,10],[150,100,10],[150,100,12],[200,100,10],[200,100,12],[200,150,12],[200,150,15]];
+/* caillebotis : barres porteuses H×t au pas p, tiges transversales Ø d au pas q */
+var GRIL=[['25×2 · pas 34,3',25,2,34.3,4,100],['30×2 · pas 34,3',30,2,34.3,4,100],['30×3 · pas 34,3',30,3,34.3,4,100],['40×3 · pas 34,3',40,3,34.3,4,100],['50×3 · pas 34,3',50,3,34.3,4,100],['30×3 · pas 30,2',30,3,30.2,4,100]];
+var SHS=[40,50,60,70,80,90,100,120,140,150,160,180,200,250,300];
+var RHS=[[50,30],[60,40],[80,40],[100,50],[100,60],[120,60],[120,80],[140,80],[150,100],[160,80],[180,100],[200,100],[200,120],[250,150],[300,200],[400,200]];
+var CHS=[21.3,26.9,33.7,42.4,48.3,60.3,76.1,88.9,101.6,114.3,139.7,168.3,193.7,219.1,273,323.9,355.6,406.4,457,508];
+var TH=[2,2.3,2.6,2.9,3.2,3.6,4,4.5,5,5.6,6.3,7.1,8,8.8,10,12.5,16,20];
+var NPSL=[['1/2"',21.3],['3/4"',26.9],['1"',33.7],['1 1/4"',42.4],['1 1/2"',48.3],['2"',60.3],['2 1/2"',73],['3"',88.9],['4"',114.3],['5"',141.3],['6"',168.3],['8"',219.1],['10"',273],['12"',323.9],['14"',355.6],['16"',406.4],['18"',457],['20"',508],['24"',610]];
+var FAM=[
+ {k:'ipe',fr:'IPE',en:'IPE',g:'prof'},{k:'hea',fr:'HEA',en:'HEA',g:'prof'},{k:'heb',fr:'HEB',en:'HEB',g:'prof'},{k:'upn',fr:'UPN',en:'UPN channel',g:'prof'},
+ {k:'ang',fr:'Cornière L',en:'Angle L',g:'prof'},{k:'angu',fr:'Cornière inégale',en:'Unequal angle',g:'prof'},{k:'ipn',fr:'IPN',en:'IPN',g:'prof'},{k:'hem',fr:'HEM',en:'HEM',g:'prof'},{k:'shs',fr:'Tube carré',en:'SHS',g:'prof'},{k:'rhs',fr:'Tube rect.',en:'RHS',g:'prof'},{k:'chs',fr:'Tube rond',en:'CHS',g:'prof'},
+ {k:'flat',fr:'Plat',en:'Flat bar',g:'prof'},{k:'round',fr:'Rond plein',en:'Round bar',g:'prof'},{k:'plate',fr:'Tôle / platine',en:'Plate',g:'plate'},{k:'gril',fr:'Caillebotis',en:'Grating',g:'gril'},{k:'libre',fr:'Pièce libre',en:'Free item',g:'libre'},
+ {k:'etrier',fr:'Étrier (U)',en:'U-bolt',g:'sup'},{k:'collier',fr:'Collier',en:'Pipe clamp',g:'sup'},{k:'patin',fr:'Patin',en:'Pipe shoe',g:'sup'}];
+function famOf(k){for(var i=0;i<FAM.length;i++)if(FAM[i].k===k)return FAM[i];return FAM[0];}
+/* ---------- état ---------- */
+var PD=function(){return {sys:[{n:'Primaire époxy riche en zinc',dft:60,sol:65},{n:'Intermédiaire époxy',dft:120,sol:70},{n:'Finition polyuréthane',dft:50,sol:60}],loss:30,galv:false,zn:0.65,znd:3,price:0};};
+var S={tab:'cr',icur:'ipe',rho:7.85,wf:3,items:[],paint:PD(),cur:'ipe',form:{},seq:1};
+var KEY='metre-charpente-v1';
+function save(){try{localStorage.setItem(KEY,JSON.stringify({rho:S.rho,wf:S.wf,items:S.items,paint:S.paint,seq:S.seq,lang:LANG}));}catch(e){}}
+function load(){try{var d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){S.rho=d.rho||7.85;S.wf=d.wf==null?3:d.wf;S.items=d.items||[];S.paint=Object.assign(PD(),d.paint||{});S.seq=d.seq||1;if(d.lang)LANG=d.lang;}}catch(e){}}
+/* ---------- nombres ---------- */
+function numIn(s){s=String(s==null?'':s).replace(/\s| /g,'');if(s.indexOf(',')>=0&&s.indexOf('.')>=0){if(s.lastIndexOf(',')>s.lastIndexOf('.'))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'');}else s=s.replace(',','.');return s;}
+function num(s){var v=parseFloat(numIn(s));return isFinite(v)?v:0;}
+function f(v,d){if(!isFinite(v))return '–';return v.toLocaleString(LANG==='en'?'en-US':'fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+/* ---------- calcul ----------
+   unités : mm, kg, m². Retourne kg/m, m²/m (profilés) ou kg/pièce, m²/pièce */
+function secProps(k,sz){
+  var p,A,P;
+  if(k==='ipe'||k==='hea'||k==='heb'||k==='hem'){p=({ipe:IPE,hea:HEA,heb:HEB,hem:HEM})[k][sz];if(!p)return null;
+    A=2*p[1]*p[3]+(p[0]-2*p[3])*p[2]+(4-Math.PI)*p[4]*p[4];P=4*p[1]+2*p[0]-2*p[2]-1.717*p[4];
+    return {kgm:A*S.rho/1000,m2m:P/1000,dims:'h '+p[0]+' · b '+p[1]+' · tw '+p[2]+' · tf '+p[3]+' · r '+p[4]};}
+  if(k==='upn'||k==='ipn'){p=({upn:UPN,ipn:IPN})[k][sz];if(!p)return null;return {kgm:p[0]*S.rho/7.85,m2m:p[1],dims:'catalogue'};}
+  return null;
+}
+function calc(it){
+  var q=Math.max(0,Math.round(num(it.qty)))||0,L=num(it.L),o={unitKg:0,unitM2:0,len:0,note:'',q:q},k=it.fam,rho=S.rho,t,b,d,A,P,m;
+  if(k==='ipe'||k==='hea'||k==='heb'||k==='hem'||k==='upn'||k==='ipn'){m=secProps(k,it.sz);if(!m){o.note=T('Taille inconnue','Unknown size');return o;}o.unitKg=m.kgm*L/1000;o.unitM2=m.m2m*L/1000;o.len=L;o.kgm=m.kgm;o.m2m=m.m2m;}
+  else if(k==='ang'){var a=ANG[+it.sz];if(!a){o.note=T('Taille inconnue','Unknown size');return o;}var kg=a[2]*rho/7.85;P=(4*a[0]-2*a[1]+0.1*a[0])/1000;o.unitKg=kg*L/1000;o.unitM2=P*L/1000;o.len=L;o.kgm=kg;o.m2m=P;}
+  else if(k==='angu'){var au=ANGU[+it.sz];if(!au){o.note=T('Taille inconnue','Unknown size');return o;}var ta=au[2],Aa=ta*(au[0]+au[1]-ta)+0.2146*(ta*ta-2*ta*ta/4),Pa=(2*(au[0]+au[1])-2*ta+0.05*(au[0]+au[1]))/1000;
+    o.kgm=Aa*rho/1000;o.m2m=Pa;o.unitKg=o.kgm*L/1000;o.unitM2=Pa*L/1000;o.len=L;}
+  else if(k==='gril'){var GL=L,GW=num(it.b),H=num(it.h),tb=num(it.t),pp=num(it.p),dr=num(it.d),qq=num(it.q);
+    if(!(GL>0&&GW>0&&H>0&&tb>0&&pp>0)){o.note=T('Dimensions invalides','Invalid dimensions');return o;}
+    var nbar=Math.floor(GW/pp)+1,nrod=qq>0?Math.floor(GL/qq)+1:0,band=it.band==='1'||it.band===1;
+    var mb=nbar*H*tb*GL*rho/1e6,mr=nrod*Math.PI/4*dr*dr*GW*rho/1e6,mband=band?2*(GL+GW)*H*tb*rho/1e6:0;
+    var sb=nbar*(2*H+tb)*GL/1e6,sr=nrod*Math.PI*dr*GW/1e6,sband=band?2*(GL+GW)*(2*H+tb)/1e6:0;
+    o.unitKg=mb+mr+mband;o.unitM2=sb+sr+sband;o.kgm2=o.unitKg/(GL*GW/1e6);o.area=GL*GW/1e6;
+    o.note=T(nbar+' barres porteuses, '+nrod+' tiges, '+f(o.kgm2,1)+' kg/m² de panneau'+(band?' (avec cadre)':''),nbar+' bearing bars, '+nrod+' rods, '+f(o.kgm2,1)+' kg/m² panel'+(band?' (with banding)':''));}
+  else if(k==='shs'||k==='rhs'){var bb=k==='shs'?+it.sz:RHS[+it.sz][0],hh=k==='shs'?+it.sz:RHS[+it.sz][1];t=num(it.t);if(!(t>0)||t*2>=Math.min(bb,hh)){o.note=T('Épaisseur invalide','Invalid thickness');return o;}
+    var ro=t<=6?1.5*t:(t<=10?2*t:2.5*t),ri=ro-t;A=2*t*(bb+hh-2*t)-(4-Math.PI)*(ro*ro-ri*ri);P=2*(bb+hh)-(8-2*Math.PI)*ro;
+    o.unitKg=A*rho/1000*L/1000;o.unitM2=P/1000*L/1000;o.len=L;o.kgm=A*rho/1000;o.m2m=P/1000;}
+  else if(k==='chs'){d=CHS[+it.sz];t=num(it.t);if(!d||!(t>0)||t*2>=d){o.note=T('Épaisseur invalide','Invalid thickness');return o;}A=Math.PI*t*(d-t);P=Math.PI*d;
+    o.unitKg=A*rho/1000*L/1000;o.unitM2=P/1000*L/1000;o.len=L;o.kgm=A*rho/1000;o.m2m=P/1000;}
+  else if(k==='flat'){b=num(it.b);t=num(it.t);o.unitKg=b*t*rho/1000*L/1000;o.unitM2=2*(b+t)/1000*L/1000;o.len=L;o.kgm=b*t*rho/1000;o.m2m=2*(b+t)/1000;}
+  else if(k==='round'){d=num(it.b);o.kgm=Math.PI/4*d*d*rho/1000;o.m2m=Math.PI*d/1000;o.unitKg=o.kgm*L/1000;o.unitM2=o.m2m*L/1000;o.len=L;}
+  else if(k==='plate'){var W=num(it.b);t=num(it.t);o.unitKg=L*W*t*rho/1e6;o.unitM2=(2*L*W+2*(L+W)*t)/1e6;}
+  else if(k==='libre'){o.unitKg=num(it.kg);o.unitM2=num(it.m2);}
+  else if(k==='etrier'){var N=NPSL[+it.sz];if(!N){o.note=T('Taille inconnue','Unknown size');return o;}d=num(it.d)||rodFor(+it.sz);var leg=num(it.leg)||100,dev=Math.PI*(N[1]+d)/2*1.0+2*leg+0;
+    var kgr=Math.PI/4*d*d*rho/1000*dev/1000,nuts=2*1.3e-5*d*d*d;o.unitKg=kgr+nuts;o.unitM2=Math.PI*d/1000*dev/1000+0.0004*d*2;o.len=dev;o.note=T('Tige Ø '+d+' mm, développé '+f(dev,0)+' mm + 2 écrous','Rod Ø '+d+' mm, developed '+f(dev,0)+' mm + 2 nuts');}
+  else if(k==='collier'){var N2=NPSL[+it.sz];if(!N2){o.note=T('Taille inconnue','Unknown size');return o;}var w=num(it.b)||30,t2=num(it.t)||4,dv=Math.PI*(N2[1]+t2)+2*50;
+    o.unitKg=w*t2*dv*rho/1e6+2*0.05;o.unitM2=2*(w*dv)/1e6+2*0.01;o.len=dv;o.note=T('Feuillard '+w+'×'+t2+', développé '+f(dv,0)+' mm + 2 boulons','Strap '+w+'×'+t2+', developed '+f(dv,0)+' mm + 2 bolts');}
+  else if(k==='patin'){var N3=NPSL[+it.sz];if(!N3){o.note=T('Taille inconnue','Unknown size');return o;}var H=num(it.L)||100,tp=num(it.t)||10,bp=num(it.b)||150;
+    var Lp=N3[1]+120;
+    /* semelle Lp × bp × tp + 2 goussets (triangles H × bp/2 × 8) + berceau d'appui : 1 plat 100×10 */
+    var plate=Lp*bp*tp*rho/1e6,gus=2*(0.5*H*(bp/2)*8)*rho/1e6,web=H*N3[1]*0.5*8*rho/1e6;
+    o.unitKg=plate+gus+web;o.unitM2=(2*Lp*bp+2*(Lp+bp)*tp+2*(H*bp/2)*2+H*N3[1])/1e6;o.len=H;
+    o.note=T('Semelle '+f(Lp,0)+'×'+bp+'×'+tp+' + 2 goussets + âme ; gabarit indicatif','Base '+f(Lp,0)+'×'+bp+'×'+tp+' + 2 gussets + web; indicative template');}
+  return o;
+}
+function rodFor(i){return i<=5?8:(i<=8?10:(i<=11?12:(i<=14?16:20)));}
+function tot(it){var c=calc(it);var q=c.q;return {kg:c.unitKg*q,m2:c.unitM2*q,c:c};}
+/* ---------- libellés ---------- */
+function szLabel(it){var k=it.fam,a;
+  if(k==='ipe'||k==='hea'||k==='heb'||k==='hem'||k==='upn'||k==='ipn')return famOf(k).fr.split(' ')[0]+' '+it.sz;
+  if(k==='angu'){a=ANGU[+it.sz];return a?'L '+a[0]+'×'+a[1]+'×'+a[2]:'L ?';}
+  if(k==='gril')return T('Caillebotis ','Grating ')+(it.L||'')+'×'+(it.b||'')+' · '+(it.h||'')+'×'+(it.t||'');
+  if(k==='ang'){a=ANG[+it.sz];return a?'L '+a[0]+'×'+a[0]+'×'+a[1]:'L ?';}
+  if(k==='shs'){return 'SHS '+it.sz+'×'+it.sz+'×'+it.t;}
+  if(k==='rhs'){a=RHS[+it.sz];return a?'RHS '+a[0]+'×'+a[1]+'×'+it.t:'RHS ?';}
+  if(k==='chs'){return 'CHS Ø'+CHS[+it.sz]+'×'+it.t;}
+  if(k==='flat')return T('Plat ','Flat ')+it.b+'×'+it.t;
+  if(k==='round')return T('Rond Ø','Round Ø')+it.b;
+  if(k==='plate')return T('Tôle ','Plate ')+it.L+'×'+it.b+'×'+it.t;
+  if(k==='libre')return it.nom||T('Pièce libre','Free item');
+  if(k==='etrier')return T('Étrier ','U-bolt ')+(NPSL[+it.sz]||['?'])[0];
+  if(k==='collier')return T('Collier ','Clamp ')+(NPSL[+it.sz]||['?'])[0];
+  if(k==='patin')return T('Patin ','Shoe ')+(NPSL[+it.sz]||['?'])[0];
+  return k;}
+/* ---------- rendu ---------- */
+var TABS=[['cr','Créer','Create'],['li','Liste','List'],['rp','Rapport par repère','Report by mark'],['pt','Peinture','Paint'],['in','Information','Information'],['ai','Aide','Help']];
+function renderTabs(){var h='';TABS.forEach(function(t){h+='<button role="tab" data-tab="'+t[0]+'" aria-selected="'+(S.tab===t[0])+'">'+T(t[1],t[2])+'</button>';});document.getElementById('tabs').innerHTML=h;}
+function opts(list,sel){return list.map(function(o){return '<option value="'+o[0]+'"'+(String(o[0])===String(sel)?' selected':'')+'>'+esc(o[1])+'</option>';}).join('');}
+function szOpts(k){
+  if(k==='ipe')return Object.keys(IPE).map(function(x){return [x,'IPE '+x];});
+  if(k==='hea')return Object.keys(HEA).map(function(x){return [x,'HEA '+x];});
+  if(k==='heb')return Object.keys(HEB).map(function(x){return [x,'HEB '+x];});
+  if(k==='hem')return Object.keys(HEM).map(function(x){return [x,'HEM '+x];});
+  if(k==='ipn')return Object.keys(IPN).map(function(x){return [x,'IPN '+x];});
+  if(k==='angu')return ANGU.map(function(a,i){return [i,'L '+a[0]+'×'+a[1]+'×'+a[2]];});
+  if(k==='upn')return Object.keys(UPN).map(function(x){return [x,'UPN '+x];});
+  if(k==='ang')return ANG.map(function(a,i){return [i,'L '+a[0]+'×'+a[0]+'×'+a[1]+'  ('+f(a[2],1)+' kg/m)'];});
+  if(k==='shs')return SHS.map(function(x){return [x,x+'×'+x];});
+  if(k==='rhs')return RHS.map(function(a,i){return [i,a[0]+'×'+a[1]];});
+  if(k==='chs')return CHS.map(function(x,i){return [i,'Ø '+x];});
+  if(k==='etrier'||k==='collier'||k==='patin')return NPSL.map(function(a,i){return [i,'NPS '+a[0]+' (Ø '+a[1]+')'];});
+  return [];}
+function defaults(k){
+  var d={fam:k,rep:S.form.rep||'',nom:'',qty:1,L:6000,sz:'',t:'',b:'',kg:'',m2:'',d:'',leg:'',h:'',p:'',q:'',band:'0'};
+  var so=szOpts(k);d.sz=so.length?((k==='ipe'||k==='hea'||k==='heb'||k==='hem')?200:((k==='upn'||k==='ipn')?100:so[Math.min(8,so.length-1)][0])):'';
+  if(k==='gril'){d.L=1000;d.b=1000;d.h=30;d.t=3;d.p=34.3;d.d=4;d.q=100;d.band='1';}
+  if(k==='shs'||k==='rhs'){d.t=4;}if(k==='chs'){d.sz=8;d.t=5;}if(k==='flat'){d.b=50;d.t=8;}if(k==='round'){d.b=16;}if(k==='plate'){d.L=300;d.b=200;d.t=10;}
+  if(k==='etrier'){d.sz=5;d.qty=1;d.L=0;}if(k==='collier'){d.sz=5;d.b=30;d.t=4;d.L=0;}if(k==='patin'){d.sz=5;d.b=150;d.t=10;d.L=100;}
+  return d;}
+function formHTML(){
+  var k=S.cur,d=S.form,fam=famOf(k),h='<div class="panel"><h2>'+T('Ajouter une pièce','Add an item')+'</h2><div class="chips" id="fams">';
+  FAM.forEach(function(x){h+='<button class="chip" data-fam="'+x.k+'" aria-pressed="'+(x.k===k)+'">'+(LANG==='en'?x.en:x.fr)+'</button>';});
+  h+='</div><div class="grid" style="margin-top:12px">';
+  h+='<label class="f">'+T('Repère / ensemble','Mark / assembly')+'<input id="f_rep" value="'+esc(d.rep)+'" placeholder="S-101" autocomplete="off"></label>';
+  var so=szOpts(k);
+  if(so.length)h+='<label class="f">'+T('Taille','Size')+'<select id="f_sz">'+opts(so,d.sz)+'</select></label>';
+  if(k==='shs'||k==='rhs'||k==='chs')h+='<label class="f">'+T('Épaisseur (mm)','Thickness (mm)')+'<select id="f_t">'+opts(TH.map(function(x){return [x,x];}),d.t)+'</select></label>';
+  if(k==='flat')h+='<label class="f">'+T('Largeur (mm)','Width (mm)')+'<input id="f_b" inputmode="decimal" value="'+esc(d.b)+'"></label><label class="f">'+T('Épaisseur (mm)','Thickness (mm)')+'<input id="f_t" inputmode="decimal" value="'+esc(d.t)+'"></label>';
+  if(k==='round')h+='<label class="f">'+T('Diamètre (mm)','Diameter (mm)')+'<input id="f_b" inputmode="decimal" value="'+esc(d.b)+'"></label>';
+  if(k==='plate')h+='<label class="f">'+T('Largeur (mm)','Width (mm)')+'<input id="f_b" inputmode="decimal" value="'+esc(d.b)+'"></label><label class="f">'+T('Épaisseur (mm)','Thickness (mm)')+'<input id="f_t" inputmode="decimal" value="'+esc(d.t)+'"></label>';
+  if(k==='libre')h+='<label class="f">'+T('Description','Description')+'<input id="f_nom" value="'+esc(d.nom)+'" placeholder="'+T('Ex. boulon M16×60','e.g. bolt M16×60')+'"></label><label class="f">'+T('Masse par pièce (kg)','Mass each (kg)')+'<input id="f_kg" inputmode="decimal" value="'+esc(d.kg)+'"></label><label class="f">'+T('Surface par pièce (m²)','Area each (m²)')+'<input id="f_m2" inputmode="decimal" value="'+esc(d.m2)+'"></label>';
+  if(k==='etrier')h+='<label class="f">'+T('Ø tige (mm, vide = auto)','Rod Ø (mm, blank = auto)')+'<input id="f_d" inputmode="decimal" value="'+esc(d.d)+'"></label><label class="f">'+T('Longueur des branches (mm)','Leg length (mm)')+'<input id="f_leg" inputmode="decimal" value="'+esc(d.leg)+'" placeholder="100"></label>';
+  if(k==='collier')h+='<label class="f">'+T('Largeur feuillard (mm)','Strap width (mm)')+'<input id="f_b" inputmode="decimal" value="'+esc(d.b)+'"></label><label class="f">'+T('Épaisseur (mm)','Thickness (mm)')+'<input id="f_t" inputmode="decimal" value="'+esc(d.t)+'"></label>';
+  if(k==='patin')h+='<label class="f">'+T('Hauteur H (mm)','Height H (mm)')+'<input id="f_L" inputmode="decimal" value="'+esc(d.L)+'"></label><label class="f">'+T('Largeur semelle (mm)','Base width (mm)')+'<input id="f_b" inputmode="decimal" value="'+esc(d.b)+'"></label><label class="f">'+T('Épaisseur semelle (mm)','Base thickness (mm)')+'<input id="f_t" inputmode="decimal" value="'+esc(d.t)+'"></label>';
+  if(k==='gril')h+='<label class="f">'+T('Modèle courant','Common type')+'<select id="f_gm"><option value="">–</option>'+GRIL.map(function(g,i){return '<option value="'+i+'">'+g[0]+'</option>';}).join('')+'</select></label><label class="f">'+T('Longueur panneau (mm)','Panel length (mm)')+'<input id="f_L" inputmode="decimal" value="'+esc(d.L)+'"></label><label class="f">'+T('Largeur panneau (mm)','Panel width (mm)')+'<input id="f_b" inputmode="decimal" value="'+esc(d.b)+'"></label><label class="f">'+T('Hauteur barre (mm)','Bar height (mm)')+'<input id="f_h" inputmode="decimal" value="'+esc(d.h)+'"></label><label class="f">'+T('Épaisseur barre (mm)','Bar thickness (mm)')+'<input id="f_t" inputmode="decimal" value="'+esc(d.t)+'"></label><label class="f">'+T('Pas des barres (mm)','Bar pitch (mm)')+'<input id="f_p" inputmode="decimal" value="'+esc(d.p)+'"></label><label class="f">'+T('Ø tige transv. (mm)','Cross rod Ø (mm)')+'<input id="f_d" inputmode="decimal" value="'+esc(d.d)+'"></label><label class="f">'+T('Pas tiges (mm)','Rod pitch (mm)')+'<input id="f_q" inputmode="decimal" value="'+esc(d.q)+'"></label><label class="f">'+T('Cadre périphérique','Edge banding')+'<select id="f_band"><option value="1"'+(String(d.band)==='1'?' selected':'')+'>'+T('Oui','Yes')+'</option><option value="0"'+(String(d.band)!=='1'?' selected':'')+'>'+T('Non','No')+'</option></select></label>';
+  if(famOf(k).g==='prof')h+='<label class="f">'+T('Longueur (mm)','Length (mm)')+'<input id="f_L" inputmode="decimal" value="'+esc(d.L)+'"></label>';
+  if(k==='plate')h+='<label class="f">'+T('Longueur (mm)','Length (mm)')+'<input id="f_L" inputmode="decimal" value="'+esc(d.L)+'"></label>';
+  h+='<label class="f">'+T('Quantité','Quantity')+'<input id="f_qty" inputmode="numeric" value="'+esc(d.qty)+'"></label></div>';
+  h+='<div id="res"></div><div class="row" style="margin-top:12px"><button class="btn pri" id="bAdd">'+T('Ajouter à la liste','Add to list')+'</button><button class="btn" id="bTpl">'+T('Gabarit : console + platine','Template: bracket + base plate')+'</button></div></div>';
+  return h;}
+function readForm(){var d=S.form,g=function(id){var e=document.getElementById(id);return e?e.value:null;};
+  ['rep','nom','sz','t','b','L','qty','kg','m2','d','leg','h','p','q','band'].forEach(function(k){var v=g('f_'+k);if(v!==null)d[k]=v;});d.fam=S.cur;}
+function resHTML(){var it=Object.assign({},S.form,{fam:S.cur}),r=tot(it),c=r.c,h='';
+  h+='<div class="result"><div class="big">'+f(c.unitKg,2)+' <small>kg / '+T('pièce','piece')+'</small></div>';
+  h+='<div class="kv"><span>'+T('Surface à peindre / pièce','Paint area / piece')+'</span><span>'+f(c.unitM2,3)+' m²</span>';
+  if(c.kgm2!=null)h+='<span>'+T('Masse par m² de panneau','Mass per m² of panel')+'</span><span>'+f(c.kgm2,1)+' kg/m²</span>';
+  if(c.kgm!=null)h+='<span>'+T('Masse linéique','Mass per metre')+'</span><span>'+f(c.kgm,2)+' kg/m</span><span>'+T('Surface par mètre','Area per metre')+'</span><span>'+f(c.m2m,3)+' m²/m</span>';
+  h+='<span>'+T('Quantité','Quantity')+'</span><span>'+c.q+'</span><span>'+T('Poids total','Total weight')+'</span><span><b>'+f(r.kg,2)+' kg</b></span><span>'+T('Surface totale','Total area')+'</span><span><b>'+f(r.m2,2)+' m²</b></span></div>';
+  if(c.note)h+='<div class="note">'+esc(c.note)+'</div>';
+  return h+'</div>';}
+function renderCr(){document.getElementById('view').innerHTML=formHTML();document.getElementById('res').innerHTML=resHTML();}
+function dropEx(){if(S.example){S.items=S.items.filter(function(i){return !i.ex;});S.example=false;}}
+function nextId(){return 'p'+(S.seq++);}
+function addItem(){readForm();var it=Object.assign({},S.form,{fam:S.cur,id:nextId()});if(!(num(it.qty)>0)){toast(T('Quantité à renseigner','Enter a quantity'));return;}dropEx();S.items.push(it);save();toast(T('Ajouté : ','Added: ')+szLabel(it));}
+function addTemplate(){readForm();var rep=S.form.rep||'',n=NPSL[5];var base=[
+  {fam:'plate',L:300,b:200,t:12,qty:1,nom:'platine'},{fam:'ipe',sz:100,L:600,qty:1},{fam:'plate',L:150,b:100,t:8,qty:2,nom:'gousset'}];
+  dropEx();base.forEach(function(b){var it=Object.assign(defaults(b.fam),b,{rep:rep,id:nextId()});S.items.push(it);});
+  save();toast(T('Gabarit ajouté (3 lignes à adapter dans Liste)','Template added (3 lines to edit in List)'));}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(function(){t.hidden=true;},2400);}
+/* liste */
+function renderLi(){var h='<div class="panel"><h2>'+T('Liste des pièces','Item list')+' <span class="hint">('+S.items.length+')</span></h2>';
+  if(!S.items.length){document.getElementById('view').innerHTML=h+'<p class="hint">'+T('Aucune pièce. Ajoutez-en dans l’onglet Créer.','No items yet. Add some in the Create tab.')+'</p></div>';return;}
+  if(S.example)h+='<div class="note" style="background:var(--acc-bg);color:var(--ink)">'+T('Lignes d’exemple : elles seront remplacées dès que vous ajoutez une pièce.','Example lines: they are replaced when you add an item.')+'</div>';
+  h+='<div class="tbl"><table><thead><tr><th>'+T('Repère','Mark')+'</th><th>'+T('Désignation','Designation')+'</th><th class="n">'+T('Long. mm','Len. mm')+'</th><th class="n">'+T('Qté','Qty')+'</th><th class="n">kg</th><th class="n">m²</th><th></th></tr></thead><tbody>';
+  var tk=0,tm=0;S.items.forEach(function(it,i){var r=tot(it);tk+=r.kg;tm+=r.m2;
+    h+='<tr><td>'+esc(it.rep||'–')+'</td><td>'+esc(szLabel(it))+(r.c.note&&r.c.note.indexOf('invalide')>=0?' ⚠':'')+'</td><td class="n">'+(r.c.len?f(r.c.len,0):'')+'</td><td class="n"><input class="qin" data-i="'+i+'" value="'+esc(it.qty)+'" inputmode="numeric" style="width:60px;padding:3px 5px;text-align:right" aria-label="'+T('Quantité','Quantity')+'"></td><td class="n">'+f(r.kg,2)+'</td><td class="n">'+f(r.m2,2)+'</td><td><button class="btn sm" data-dup="'+i+'" aria-label="'+T('Dupliquer','Duplicate')+'">⧉</button> <button class="btn sm" data-del="'+i+'" aria-label="'+T('Supprimer','Delete')+'">✕</button></td></tr>';});
+  h+='<tr class="tot"><td colspan="4">'+T('Total','Total')+'</td><td class="n">'+f(tk,2)+'</td><td class="n">'+f(tm,2)+'</td><td></td></tr></tbody></table></div>';
+  h+='<div class="row" style="margin-top:12px"><button class="btn" id="bCsv">'+T('Copier en CSV','Copy as CSV')+'</button><button class="btn" id="bSave">'+T('Exporter (JSON)','Export (JSON)')+'</button><button class="btn" id="bLoad">'+T('Importer (JSON/CSV)','Import (JSON/CSV)')+'</button><button class="btn" id="bClr">'+T('Tout effacer','Clear all')+'</button></div><div id="imp" hidden style="margin-top:10px"><textarea id="impTxt" rows="5" placeholder="'+T('Collez ici le JSON ou le CSV exporté','Paste exported JSON or CSV here')+'"></textarea><div class="row" style="margin-top:6px"><button class="btn pri" id="bImp">'+T('Importer','Import')+'</button></div></div></div>';
+  document.getElementById('view').innerHTML=h;}
+function csvText(){var rows=[['repere','designation','famille','taille','longueur_mm','t_mm','b_mm','quantite','kg_total','m2_total','h_mm','p_mm','d_mm','q_mm','cadre']];
+  S.items.forEach(function(it){var r=tot(it);rows.push([it.rep||'',szLabel(it),it.fam,it.sz,it.L,it.t,it.b,it.qty,r.kg.toFixed(2),r.m2.toFixed(3),it.h||'',it.p||'',it.d||'',it.q||'',it.band||'']);});
+  return rows.map(function(r){return r.map(function(c){c=String(c==null?'':c);return /[;"\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c;}).join(';');}).join('\n');}
+function copyText(t,msg){function fb(){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast(msg);}catch(e){toast(T('Copie impossible','Copy failed'));}ta.remove();}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){toast(msg);},fb);else fb();}
+function exportJson(){var data=JSON.stringify({app:'metre-charpente',v:APP_VERSION,rho:S.rho,wf:S.wf,items:S.items,paint:S.paint},null,1);
+  if(window.claude&&window.claude.use){window.claude.use('downloads').then(function(dl){if(dl)return dl.save({filename:'charpente.json',data:data}).catch(function(){copyText(data,T('JSON copié','JSON copied'));});copyText(data,T('JSON copié','JSON copied'));}).catch(function(){copyText(data,T('JSON copié','JSON copied'));});}
+  else copyText(data,T('JSON copié','JSON copied'));}
+function importTxt(t){t=String(t||'').trim();if(!t)return;var n=0;
+  try{if(t.charAt(0)==='{'){var d=JSON.parse(t);(d.items||[]).forEach(function(it){it.id=nextId();S.items.push(it);n++;});if(d.paint)S.paint=Object.assign(PD(),d.paint);if(d.rho)S.rho=d.rho;}
+  else{var lines=t.split(/\r?\n/),hd=lines.shift().split(';');lines.forEach(function(l){if(!l.trim())return;var c=l.split(';'),o={};hd.forEach(function(h,i){o[h.trim()]=c[i];});if(!o.famille)return;S.items.push({id:nextId(),fam:o.famille,rep:o.repere||'',sz:o.taille,L:o.longueur_mm||0,t:o.t_mm||'',b:o.b_mm||'',qty:o.quantite||1,h:o.h_mm||'',p:o.p_mm||'',d:o.d_mm||'',q:o.q_mm||'',band:o.cadre||'0'});n++;});}}
+  catch(e){toast(T('Import impossible : format non reconnu','Import failed: unrecognised format'));return;}
+  save();toast(n+T(' ligne(s) importée(s)',' line(s) imported'));renderAll();}
+/* rapport */
+function groups(){var g={},order=[];S.items.forEach(function(it){var k=it.rep||T('(sans repère)','(no mark)');if(!g[k]){g[k]=[];order.push(k);}g[k].push(it);});return {g:g,order:order};}
+function totals(){var kg=0,m2=0,byF={};S.items.forEach(function(it){var r=tot(it);kg+=r.kg;m2+=r.m2;var k=famOf(it.fam).g==='sup'?'sup':'str';byF[k]=byF[k]||{kg:0,m2:0};byF[k].kg+=r.kg;byF[k].m2+=r.m2;});
+  var add=kg*(num(S.wf)/100);return {kg:kg,m2:m2,add:add,all:kg+add,byF:byF};}
+function renderRp(){var G=groups(),T0=totals(),h='<div class="panel"><h2>'+T('Rapport par repère','Report by mark')+'</h2>';
+  h+='<div class="kpis"><div class="kpi"><b>'+f(T0.all/1000,3)+' t</b><span>'+T('Poids total (avec majoration)','Total weight (with allowance)')+'</span></div><div class="kpi"><b>'+f(T0.m2,1)+' m²</b><span>'+T('Surface à peindre','Paint area')+'</span></div><div class="kpi"><b>'+f(T0.kg,1)+' kg</b><span>'+T('Poids net des pièces','Net item weight')+'</span></div><div class="kpi"><b>'+S.items.length+'</b><span>'+T('Lignes','Lines')+'</span></div></div>';
+  h+='<div class="row" style="margin-top:12px"><label class="f" style="width:200px">'+T('Majoration soudure / divers (%)','Weld / misc. allowance (%)')+'<input id="wf" inputmode="decimal" value="'+esc(S.wf)+'"></label><label class="f" style="width:200px">'+T('Masse volumique (kg/dm³)','Density (kg/dm³)')+'<input id="rho" inputmode="decimal" value="'+esc(S.rho)+'"></label></div>';
+  if(!S.items.length){document.getElementById('view').innerHTML=h+'<p class="hint">'+T('Aucune pièce.','No items.')+'</p></div>';return;}
+  h+='<div class="tbl"><table><thead><tr><th>'+T('Repère / pièce','Mark / item')+'</th><th class="n">'+T('Qté','Qty')+'</th><th class="n">kg</th><th class="n">m²</th></tr></thead><tbody>';
+  G.order.forEach(function(k){var sk=0,sm=0,body='';G.g[k].forEach(function(it){var r=tot(it);sk+=r.kg;sm+=r.m2;body+='<tr><td>'+esc(szLabel(it))+(it.L&&famOf(it.fam).g==='prof'?' · '+f(num(it.L),0)+' mm':'')+'</td><td class="n">'+esc(it.qty)+'</td><td class="n">'+f(r.kg,2)+'</td><td class="n">'+f(r.m2,2)+'</td></tr>';});
+    h+='<tr class="grp"><td>'+esc(k)+'</td><td></td><td class="n">'+f(sk,2)+'</td><td class="n">'+f(sm,2)+'</td></tr>'+body;});
+  h+='<tr class="tot"><td>'+T('Total pièces','Items total')+'</td><td></td><td class="n">'+f(T0.kg,2)+'</td><td class="n">'+f(T0.m2,2)+'</td></tr>';
+  h+='<tr><td>'+T('Majoration ','Allowance ')+f(num(S.wf),1)+' %</td><td></td><td class="n">'+f(T0.add,2)+'</td><td></td></tr><tr class="tot"><td>'+T('Total avec majoration','Total with allowance')+'</td><td></td><td class="n">'+f(T0.all,2)+'</td><td class="n">'+f(T0.m2,2)+'</td></tr></tbody></table></div>';
+  if(T0.byF.str&&T0.byF.sup)h+='<p class="hint">'+T('Dont charpente : ','Of which structure: ')+f(T0.byF.str.kg,1)+' kg · '+T('supports : ','supports: ')+f(T0.byF.sup.kg,1)+' kg</p>';
+  document.getElementById('view').innerHTML=h+'</div>';}
+/* peinture */
+function paintCalc(){var A=totals().m2,P=S.paint,loss=num(P.loss)/100,out={A:A,coats:[],L:0};
+  P.sys.forEach(function(c){var dft=num(c.dft),sol=num(c.sol);var th=sol>0?A*dft/(sol*10):0;var real=th*(1+loss);out.coats.push({n:c.n,dft:dft,sol:sol,th:th,real:real});out.L+=real;});
+  out.zn=P.galv?A*num(P.zn):0;return out;}
+function renderPt(){var P=S.paint,c=paintCalc(),h='<div class="panel"><h2>'+T('Système de peinture','Paint system')+'</h2><p class="hint">'+T('Surface totale à peindre : ','Total area to paint: ')+'<b>'+f(c.A,2)+' m²</b></p>';
+  h+='<div class="tbl"><table><thead><tr><th>'+T('Couche','Coat')+'</th><th class="n">'+T('Épaisseur sèche µm','DFT µm')+'</th><th class="n">'+T('Extrait sec %','Solids %')+'</th><th class="n">'+T('Théorique L','Theoretical L')+'</th><th class="n">'+T('Avec pertes L','With losses L')+'</th></tr></thead><tbody>';
+  c.coats.forEach(function(x,i){h+='<tr><td><input class="pn" data-i="'+i+'" value="'+esc(x.n)+'" style="min-width:200px"></td><td class="n"><input class="pd" data-i="'+i+'" value="'+esc(x.dft)+'" inputmode="decimal" style="width:70px;text-align:right"></td><td class="n"><input class="ps" data-i="'+i+'" value="'+esc(x.sol)+'" inputmode="decimal" style="width:70px;text-align:right"></td><td class="n">'+f(x.th,1)+'</td><td class="n">'+f(x.real,1)+'</td></tr>';});
+  h+='<tr class="tot"><td colspan="4">'+T('Total peinture','Total paint')+'</td><td class="n">'+f(c.L,1)+' L</td></tr></tbody></table></div>';
+  h+='<div class="row" style="margin-top:10px"><label class="f" style="width:200px">'+T('Pertes (%)','Losses (%)')+'<input id="loss" inputmode="decimal" value="'+esc(P.loss)+'"></label><button class="btn" id="bAddCoat">'+T('+ Couche','+ Coat')+'</button><button class="btn" id="bDelCoat">'+T('− Dernière couche','− Last coat')+'</button></div>';
+  h+='<p class="hint" style="margin-top:8px">'+T('Litres = surface × épaisseur sèche ÷ (extrait sec × 10), puis pertes. Valeurs par défaut indicatives : à remplacer par la fiche technique du produit.','Litres = area × DFT ÷ (solids × 10), then losses. Default values are indicative: replace with the product data sheet.')+'</p></div>';
+  h+='<div class="panel"><h2>'+T('Galvanisation à chaud','Hot-dip galvanizing')+'</h2><label class="row" style="gap:8px"><input type="checkbox" id="galv" style="width:auto"'+(P.galv?' checked':'')+'> '+T('Calculer la galvanisation','Include galvanizing')+'</label>';
+  if(P.galv)h+='<div class="row" style="margin-top:10px"><label class="f" style="width:220px">'+T('Zinc par m² (kg/m²)','Zinc per m² (kg/m²)')+'<input id="zn" inputmode="decimal" value="'+esc(P.zn)+'"></label></div><div class="kv"><span>'+T('Surface galvanisée','Galvanized area')+'</span><span>'+f(c.A,2)+' m²</span><span>'+T('Zinc estimé','Estimated zinc')+'</span><span>'+f(c.zn,1)+' kg</span></div><p class="hint">'+T('0,65 kg/m² correspond à environ 90 µm de zinc (valeur indicative, à confirmer avec le galvaniseur ; la masse réelle dépend de l’acier et de la forme).','0.65 kg/m² is about 90 µm of zinc (indicative; confirm with the galvanizer — actual mass depends on steel and shape).')+'</p>';
+  document.getElementById('view').innerHTML=h+'</div>';}
+/* information */
+function renderIn(){var h='<div class="panel"><h2>'+T('Information sur les profilés','Section information')+'</h2><div class="chips" id="ifam">';
+  FAM.filter(function(x){return szOpts(x.k).length&&x.g==='prof'&&x.k!=='shs'&&x.k!=='rhs'&&x.k!=='chs'&&x.k!=='flat'&&x.k!=='round';}).forEach(function(x){h+='<button class="chip" data-ifam="'+x.k+'" aria-pressed="'+(S.icur===x.k)+'">'+(LANG==='en'?x.en:x.fr)+'</button>';});
+  h+='</div>';var k=S.icur||'ipe';
+  h+='<div class="tbl"><table><thead><tr><th>'+T('Profilé','Section')+'</th><th class="n">kg/m</th><th class="n">m²/m</th><th class="n">m²/t</th><th>'+T('Dimensions (mm)','Dimensions (mm)')+'</th></tr></thead><tbody>';
+  if(k==='ang'){ANG.forEach(function(a){var kg=a[2]*S.rho/7.85,P=(4*a[0]-2*a[1]+0.1*a[0])/1000;h+='<tr><td>L '+a[0]+'×'+a[0]+'×'+a[1]+'</td><td class="n">'+f(kg,2)+'</td><td class="n">'+f(P,3)+'</td><td class="n">'+f(P/kg*1000,1)+'</td><td>a '+a[0]+' · t '+a[1]+'</td></tr>';});}
+  else if(k==='angu'){ANGU.forEach(function(a,i){var c=calc({fam:'angu',sz:i,L:1000,qty:1});h+='<tr><td>L '+a[0]+'×'+a[1]+'×'+a[2]+'</td><td class="n">'+f(c.kgm,2)+'</td><td class="n">'+f(c.m2m,3)+'</td><td class="n">'+f(c.m2m/c.kgm*1000,1)+'</td><td>a '+a[0]+' · b '+a[1]+' · t '+a[2]+'</td></tr>';});}
+  else{Object.keys(({ipe:IPE,hea:HEA,heb:HEB,hem:HEM,ipn:IPN,upn:UPN})[k]).forEach(function(s){var m=secProps(k,s);h+='<tr><td>'+k.toUpperCase()+' '+s+'</td><td class="n">'+f(m.kgm,2)+'</td><td class="n">'+f(m.m2m,3)+'</td><td class="n">'+f(m.m2m/m.kgm*1000,1)+'</td><td>'+esc(m.dims)+'</td></tr>';});}
+  h+='</tbody></table></div><p class="hint">'+T('Masses recalculées avec la masse volumique réglée dans Rapport (7,85 par défaut). IPE, HEA, HEB : dimensions EN 10365 ; UPN et cornières : valeurs de catalogue. À vérifier avec le catalogue du fournisseur.','Masses recomputed with the density set in Report (7.85 by default). IPE, HEA, HEB: EN 10365 dimensions; UPN and angles: catalogue values. Verify with the supplier catalogue.')+'</p></div>';
+  document.getElementById('view').innerHTML=h;}
+/* aide */
+function renderAi(){document.getElementById('view').innerHTML='<div class="panel"><h2>'+T('Aide','Help')+'</h2>'+
+ '<details open><summary>'+T('1. Principe','1. Principle')+'</summary><p>'+T('Chaque pièce est une ligne : famille, taille, longueur, quantité. Le programme donne le poids (kg) et la surface à peindre (m²). Les lignes sont regroupées par repère (ex. S-101 pour un support, P-01 pour un portique).','Each item is a line: family, size, length, quantity. The app gives weight (kg) and paint area (m²). Lines are grouped by mark (e.g. S-101 for a support).')+'</p></details>'+
+ '<details><summary>'+T('2. Formules','2. Formulas')+'</summary><p class="mono" style="font-size:13px">'+T('IPE/HEA/HEB : aire = 2·b·tf + (h−2tf)·tw + (4−π)·r² ; périmètre = 4b + 2h − 2tw − 1,717·r.<br>Tube carré/rect. : aire = 2t(b+h−2t) − (4−π)(ro²−ri²) ; ro = 1,5t (t ≤ 6), 2t (≤ 10), 2,5t (> 10).<br>Tube rond : aire = π·t·(D−t) ; surface = π·D.<br>Plat : b·t ; surface = 2(b+t) par mètre.<br>Tôle : L·l·t ; surface = deux faces + chants.<br>Masse = aire × masse volumique (7,85) × longueur.','I/H: area = 2·b·tf + (h−2tf)·tw + (4−π)·r²; perimeter = 4b + 2h − 2tw − 1.717·r.<br>SHS/RHS: area = 2t(b+h−2t) − (4−π)(ro²−ri²); ro = 1.5t (t ≤ 6), 2t (≤ 10), 2.5t (> 10).<br>CHS: area = π·t·(D−t); area = π·D.<br>Flat: b·t; surface = 2(b+t) per metre.<br>Plate: L·W·t; surface = two faces + edges.<br>Mass = area × density (7.85) × length.')+'</p></details>'+
+ '<details><summary>'+T('2 bis. Cornières inégales, IPN, HEM, caillebotis','2a. Unequal angles, IPN, HEM, grating')+'</summary><p class="mono" style="font-size:13px">'+T('Cornière inégale : aire = t(a+b−t) + 0,2146(r1²−2·r2²), r1 = t, r2 = t/2.<br>HEM : même formule que les HEA/HEB (dimensions EN 10365). IPN : masse et surface de catalogue (à vérifier).<br>Caillebotis : barres = (⌊largeur/pas⌋+1) × H × t × longueur ; tiges transversales = (⌊longueur/pas⌋+1) × π/4·d² × largeur ; cadre = 2(L+l)·H·t. Surface = faces des barres + chants + tiges + cadre. Valeurs indicatives : reprenez la fiche du fabricant.','Unequal angle: area = t(a+b−t) + 0.2146(r1²−2·r2²), r1 = t, r2 = t/2.<br>HEM: same formula as HEA/HEB (EN 10365 dimensions). IPN: catalogue mass and area (to be verified).<br>Grating: bars = (⌊width/pitch⌋+1) × H × t × length; cross rods = (⌊length/pitch⌋+1) × π/4·d² × width; banding = 2(L+W)·H·t. Area = bar faces + edges + rods + banding. Indicative: use the manufacturer data sheet.')+'</p></details>'+
+ '<details><summary>'+T('3. Supports de tuyauterie','3. Pipe supports')+'</summary><p>'+T('Étrier, collier et patin sont des gabarits indicatifs calculés à partir du diamètre du tuyau. Pour un support précis, saisissez ses pièces (profilés, platines, goussets) sous le même repère. Le bouton « Gabarit » insère 3 lignes à adapter.','U-bolt, clamp and shoe are indicative templates computed from the pipe size. For a precise support, enter its parts (sections, plates, gussets) under the same mark. The “Template” button inserts 3 lines to edit.')+'</p></details>'+
+ '<details><summary>'+T('4. Peinture et galvanisation','4. Paint and galvanizing')+'</summary><p>'+T('Litres = surface × épaisseur sèche ÷ (extrait sec en % × 10), majorés des pertes. La galvanisation donne le zinc estimé selon la surface.','Litres = area × DFT ÷ (solids % × 10), plus losses. Galvanizing gives estimated zinc from the area.')+'</p></details>'+
+ '<details><summary>'+T('5. Limites','5. Limits')+'</summary><p>'+T('Les données de profilés sont nominales ; les masses des UPN et cornières viennent d’un catalogue à confirmer. La surface est la surface extérieure développée (sans soudures ni boulons ; ajoutez une majoration dans Rapport).','Section data are nominal; UPN and angle masses come from a catalogue to be confirmed. Area is the developed outer surface (no welds or bolts; add an allowance in Report).')+'</p></details></div>';}
+/* ---------- rendu général ---------- */
+function renderAll(){document.getElementById('ttl').textContent=T('Métré Charpente','Steel & Supports Take-Off');document.getElementById('sub').textContent=T('Poids et surface de peinture : charpente métallique et supports','Weight and paint area: structural steel and supports');
+  document.getElementById('ref').innerHTML='v'+APP_VERSION+' · Kamel Nasralli';document.getElementById('foot').textContent=T('Métré Charpente · Version '+APP_VERSION+' · valeurs indicatives, à vérifier avec le catalogue du fournisseur','Version '+APP_VERSION+' · indicative values, verify with supplier catalogue');
+  document.getElementById('bLang').textContent=LANG==='fr'?'EN':'FR';renderTabs();
+  ({cr:renderCr,li:renderLi,rp:renderRp,pt:renderPt,in:renderIn,ai:renderAi})[S.tab]();}
+/* ---------- événements ---------- */
+document.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;
+  if(t.dataset.tab){S.tab=t.dataset.tab;renderAll();window.scrollTo(0,0);return;}
+  if(t.dataset.fam){readForm();var rep=S.form.rep;S.cur=t.dataset.fam;S.form=defaults(S.cur);S.form.rep=rep;renderCr();return;}
+  if(t.dataset.ifam){S.icur=t.dataset.ifam;renderIn();return;}
+  if(t.id==='bAdd'){addItem();return;}if(t.id==='bTpl'){addTemplate();return;}
+  if(t.dataset.del){S.items.splice(+t.dataset.del,1);save();renderLi();return;}
+  if(t.dataset.dup){var s=S.items[+t.dataset.dup];S.items.splice(+t.dataset.dup+1,0,Object.assign({},s,{id:nextId()}));save();renderLi();return;}
+  if(t.id==='bCsv'){copyText(csvText(),T('CSV copié','CSV copied'));return;}
+  if(t.id==='bSave'){exportJson();return;}
+  if(t.id==='bLoad'){var b=document.getElementById('imp');b.hidden=!b.hidden;return;}
+  if(t.id==='bImp'){importTxt(document.getElementById('impTxt').value);return;}
+  if(t.id==='bClr'){if(t.dataset.sure){S.items=[];save();renderLi();}else{t.dataset.sure='1';t.textContent=T('Confirmer l’effacement','Confirm clearing');}return;}
+  if(t.id==='bAddCoat'){S.paint.sys.push({n:T('Couche','Coat')+' '+(S.paint.sys.length+1),dft:50,sol:60});save();renderPt();return;}
+  if(t.id==='bDelCoat'){if(S.paint.sys.length>1)S.paint.sys.pop();save();renderPt();return;}
+  if(t.id==='bLang'){LANG=LANG==='fr'?'en':'fr';save();renderAll();return;}
+  if(t.id==='bTheme'){var r=document.documentElement,cur=r.getAttribute('data-theme');var dark=cur?cur==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;r.setAttribute('data-theme',dark?'light':'dark');return;}
+});
+document.addEventListener('input',function(e){var t=e.target;
+  if(S.tab==='cr'&&t.id&&t.id.indexOf('f_')===0){readForm();document.getElementById('res').innerHTML=resHTML();return;}
+  if(t.classList.contains('qin')){S.items[+t.dataset.i].qty=t.value;save();return;}
+  if(t.id==='wf'){S.wf=t.value;save();return;}if(t.id==='rho'){var v=num(t.value);if(v>0)S.rho=v;save();return;}
+  if(t.classList.contains('pn')){S.paint.sys[+t.dataset.i].n=t.value;save();return;}
+  if(t.classList.contains('pd')){S.paint.sys[+t.dataset.i].dft=t.value;save();return;}
+  if(t.classList.contains('ps')){S.paint.sys[+t.dataset.i].sol=t.value;save();return;}
+  if(t.id==='loss'){S.paint.loss=t.value;save();return;}if(t.id==='zn'){S.paint.zn=t.value;save();return;}
+});
+document.addEventListener('change',function(e){var t=e.target;
+  if(t.id==='f_gm'){if(t.value!==''){var g=GRIL[+t.value];S.form.h=g[1];S.form.t=g[2];S.form.p=g[3];S.form.d=g[4];S.form.q=g[5];readForm();renderCr();}return;}
+  if(S.tab==='cr'&&t.id&&t.id.indexOf('f_')===0){readForm();document.getElementById('res').innerHTML=resHTML();return;}
+  if(t.classList.contains('qin')){renderLi();return;}
+  if(t.id==='wf'||t.id==='rho'||t.classList.contains('pd')||t.classList.contains('ps')||t.id==='loss'||t.id==='zn'){if(S.tab==='rp')renderRp();else renderPt();return;}
+  if(t.id==='galv'){S.paint.galv=t.checked;save();renderPt();return;}
+});
+/* ---------- départ ---------- */
+load();S.form=defaults('ipe');S.form.rep='S-101';
+if(!S.items.length){S.items=[{id:'x1',ex:1,fam:'ipe',rep:'S-101',sz:200,L:3000,qty:2},{id:'x2',ex:1,fam:'plate',rep:'S-101',L:300,b:200,t:12,qty:2,sz:''},{id:'x3',ex:1,fam:'etrier',rep:'S-101',sz:5,qty:2,L:0}];S.seq=4;S.example=true;}
+renderAll();
+})();
 </script>
-</body></html>
+<script>if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
