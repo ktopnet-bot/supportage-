@@ -2,7 +2,7 @@
 
 Application web monofichier (HTML/JS, hors ligne, installable) pour calculer le **poids** et la **surface de peinture** de la charpente métallique et des supports de tuyauterie, regroupés **par repère**.
 
-Version 1.9 · Kamel Nasralli
+Version 2.6 · Kamel Nasralli
 
 ## Fonctions
 

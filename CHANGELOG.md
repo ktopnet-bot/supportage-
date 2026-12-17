@@ -1,5 +1,28 @@
 # Journal des modifications
 
+## 2.6
+- Boîtes de dialogue de confirmation style Windows (barre de titre, icône, boutons Oui / Non / Annuler, Entrée = bouton par défaut, Échap = annuler) : « Ajouter à la Liste », suppression d'une ligne, suppression d'un repère, « Tout effacer ». Après l'ajout : « Ouvrir la Liste maintenant ? ».
+
+## 2.5
+- Liste : cartouche « Titre du projet » (projet, client, site, n° document, révision, établi par, date), enregistré avec les données et l'export JSON. Repris dans l'en-tête du PDF, en tête des deux feuilles Excel (formules décalées automatiquement) et dans le Rapport.
+
+## 2.4
+- « Ajouter à la Liste » demande d'abord confirmation (fenêtre centrée : repère, lignes, poids, peinture, détail) avec « Annuler » / « Ajouter » ; rien n'est ajouté avant la validation. Après l'ajout, la fenêtre de résultat propose « Continuer » / « Voir la Liste ».
+
+## 2.3
+- « Ajouter à la Liste » : fenêtre de confirmation centrée et agrandie (lignes ajoutées, poids, surface de peinture, détail des pièces) avec boutons « Continuer » / « Voir la Liste ». Valable pour Créer, Supports et Charpentes.
+- PDF : lignes regroupées par repère avec sous-total par repère. Excel : feuille « Liste » classée par repère (la feuille « Par repère » garde les sous-totaux).
+
+## 2.2
+- Liste : regroupement par repère avec sous-totaux (kg, m²), case pour cocher tout un repère, suppression d'un repère entier, repère modifiable directement dans chaque ligne, total avec nombre de lignes et de repères.
+- Supports / Charpentes : nomenclature plus compacte (boutons ✎ ✕ sous la désignation) : plus de défilement horizontal sur téléphone.
+
+## 2.1
+- Charpentes : hauteur de ferme par défaut 1000 mm (≈ portée/12 pour 12 m ; 600 mm était trop faible), indication portée/12 à /15 dans le libellé. Valeur à vérifier par calcul.
+
+## 2.0
+- Nouvel onglet « Charpentes » : 8 configurations de toiture de hangar (appentis, monopente, double pente asymétrique, bipente symétrique, cintrée, avec lanterneau, papillon, en shed). Coupe transversale, vue de côté et plan cotés avec repères ; nomenclature (poteaux, membrures, montants, diagonales, pannes, contreventements, lisses, platines, tiges) modifiable comme dans Supports ; ajout à la Liste et export SVG. Modèles schématiques, quantités de ferme estimées : à vérifier.
+
 ## 1.9
 - Supports : nomenclature modifiable. ✎ change une pièce (famille, taille, longueur, quantité : ex. cornière → UPN, le dessin suit), ✕ la supprime (restauration possible), « + Ajouter une pièce » en ajoute une. Les modifications partent dans la Liste.
 
